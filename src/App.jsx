@@ -10,6 +10,9 @@ import History from './components/AboutUs/History'
 import OfficeOTMayor from './components/AboutUs/OfficeOTMayor'
 import Legislatives from './components/AboutUs/Legislatives'
 import Executives from './components/AboutUs/Executives'  
+import Services from './components/Services/Services'
+import OnlineServices from './components/Services/OnlineServices'
+import SocialServices from './components/Services/SocialServices'
 
 function App() {
 
@@ -29,8 +32,10 @@ function App() {
               <Route path="/OfficeOfTheMayor" element={<OfficeOTMayor />} />
               <Route path="/Legislatives" element={<Legislatives />} /> 
               <Route path="/Executives" element={<Executives />} />
-
+              <Route path="/Services" element={<Services/> } />
               {/*inside the page Route*/}
+              <Route path="/OnlineServices" element={<OnlineServices/> } />
+              <Route path="/SocialServices" element={<SocialServices/>} />
               {/*Footer Route*/}
             </Routes>
           <Footer />

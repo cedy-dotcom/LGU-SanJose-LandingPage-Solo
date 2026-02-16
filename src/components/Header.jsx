@@ -53,7 +53,7 @@ function Header() {
             </DropdownMenuContent>
           </DropdownMenu>
           <Button variant="link" className=" text-white font-bold bg-transparent border-none">
-            <Link to="/">Services</Link>
+            <Link to="/Services">Services</Link>
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger >

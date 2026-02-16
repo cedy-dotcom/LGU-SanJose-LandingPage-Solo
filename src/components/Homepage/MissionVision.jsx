@@ -1,37 +1,39 @@
 function MissionVision() {
     return (
-        <div className="w-full max-w-6xl mx-auto px-6 py-12">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-    
-                        {/* Mission Box */}
-                        <div className="bg-white rounded-xl shadow-md p-8 border-l-4 border-blue-600">
-                            <h2 className="text-2xl font-bold mb-4 text-blue-700">
-                                Mission
-                            </h2>
-                            <p className="text-gray-700 leading-relaxed">
-                                The Municipal Government of San Jose shall promote the general welfare 
-                                of its people through the effective delivery 
-                                of basic services with a strong political will full 
-                                and Multi-Sectoral participation development of tourism 
-                                and Agro-Industrial sectors under an atmosphere of peace and sustainable prosperity.
-                            </p>
-                        </div>
+        <section>
+            <div className="w-full max-w-6xl mx-auto px-6 py-12">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        
+                            {/* Mission Box */}
+                            <div className="bg-white rounded-xl shadow-md p-8 border-l-4 border-blue-600">
+                                <h2 className="text-2xl font-bold mb-4 text-blue-700">
+                                    Mission
+                                </h2>
+                                <p className="text-gray-700 leading-relaxed">
+                                    The Municipal Government of San Jose shall promote the general welfare 
+                                    of its people through the effective delivery 
+                                    of basic services with a strong political will full 
+                                    and Multi-Sectoral participation development of tourism 
+                                    and Agro-Industrial sectors under an atmosphere of peace and sustainable prosperity.
+                                </p>
+                            </div>
 
-                        {/* Vision Box */}
-                        <div className="bg-white rounded-xl shadow-md p-8 border-l-4 border-green-600">
-                            <h2 className="text-2xl font-bold mb-4 text-green-700">
-                                Vision
-                            </h2>
-                            <p className="text-gray-700 leading-relaxed">
-                                A Premier food basket and tourism destination 
-                                with empowered and peace-loving San Josenians living in a modern infrastructure 
-                                and ecologically- adaptive environment sustained by a fully developed and dynamic economy, 
-                                and nurtured by God-centered and proactive leaders.
-                            </p>
-                        </div>
+                            {/* Vision Box */}
+                            <div className="bg-white rounded-xl shadow-md p-8 border-l-4 border-green-600">
+                                <h2 className="text-2xl font-bold mb-4 text-green-700">
+                                    Vision
+                                </h2>
+                                <p className="text-gray-700 leading-relaxed">
+                                    A Premier food basket and tourism destination 
+                                    with empowered and peace-loving San Josenians living in a modern infrastructure 
+                                    and ecologically- adaptive environment sustained by a fully developed and dynamic economy, 
+                                    and nurtured by God-centered and proactive leaders.
+                                </p>
+                            </div>
 
-                    </div>
-            </div>
+                        </div>
+                </div>
+        </section>
     );
 }
 

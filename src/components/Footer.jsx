@@ -1,7 +1,7 @@
 function Footer() {
   return (
     <>
-    <footer className="bg-gray-900 text-gray-300 pt-12 pb-6 px-6">
+    <footer className="bg-blue-900 text-gray-300 pt-12 pb-6 px-6">
       <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
 
         {/* Quick Links */}
