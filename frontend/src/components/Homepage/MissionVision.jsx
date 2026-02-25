@@ -2,8 +2,9 @@ function MissionVision() {
     return (
         <section>
             <div className="w-full max-w-6xl mx-auto px-6 py-12">
+                <h1 className=" text-2xl font-bold mb-6 text-center">Mission and Vision</h1>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        
+                            
                             {/* Mission Box */}
                             <div className="bg-white rounded-xl shadow-md p-8 border-l-4 border-blue-600">
                                 <h2 className="text-2xl font-bold mb-4 text-blue-700">

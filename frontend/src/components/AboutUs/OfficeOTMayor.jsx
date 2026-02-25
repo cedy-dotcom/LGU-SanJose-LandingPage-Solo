@@ -19,10 +19,10 @@ function OfficeOTMayor () {
                         
                         <div >
                             <h2 className="text-2xl font-semibold underline">
-                                Hon. John Cedrick M. Delena
+                                Hon. Jerold B. Pena
                             </h2>
                             <p className="text-gray-600 text-center">Municipal Mayor</p>
-                            <p className="mt-2"><strong>Term:</strong> 2025-current</p>
+                            <p className="mt-2"><strong>Term:</strong> Current</p>
                         </div>
                     </div>
                 </div>
@@ -46,10 +46,11 @@ function OfficeOTMayor () {
                             <h4 className="font-medium"> Hon. Alvin Pulla</h4>
                             <p className="text-sm text-gray 600">2020-2022</p>
                         </div>
-
-                        
                     </div>
                 </div>
+
+
+                
             </section>
 
         </>
