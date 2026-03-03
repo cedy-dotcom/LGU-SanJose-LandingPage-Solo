@@ -17,6 +17,7 @@ import CivilRegistryServices from "./components/Services/CivilRegistryServices";
 import TouristSpots from "./components/Tourism/TouristSpots";
 import Festivals from "./components/Tourism/Festivals";
 import Login from "./components/Admin/login-register";
+import Sidebar from "./components/Admin/Sidebar";
 
 function App() {
   return (
@@ -25,6 +26,7 @@ function App() {
 
         {/* LOGIN PAGE (No Header & Footer) */}
         <Route path="/Login" element={<Login />} />
+        <Route path="/Sidebar" element={<Sidebar />} />
 
         {/* ALL OTHER PAGES WITH HEADER + FOOTER */}
         <Route
