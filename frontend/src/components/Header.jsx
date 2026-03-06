@@ -13,6 +13,8 @@ import {
 } from "@/components/ui/dropdown-menu"
 
 import { Link } from "react-router-dom"
+// eslint-disable-next-line no-unused-vars
+import { motion } from "framer-motion"
 
 function Header() {
   return (
@@ -20,22 +22,44 @@ function Header() {
       <div className="w-full h-16 sm:h-18 md:h-24 bg-linear-to-r from-blue-900 to-gray-800 px-3 sm:px-6 md:px-8 flex items-center justify-between shadow-md transition-all duration-300">
 
         {/* LOGO + TEXT */}
-        <div className="text-white flex items-center gap-2">
-          <img 
-            src="/src/assets/SJL.png" 
-            alt="LGU San Jose Logo" 
-            className="h-12 sm:h-12 md:h-20 lg:h-24 w-auto transition-all duration-300" 
+        <motion.div
+          className="text-white flex items-center gap-2"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.6 }}
+        >
+
+          {/* Logo ) */}
+          <img
+            src="/src/assets/SJL.png"
+            alt="LGU San Jose Logo"
+            className="h-12 sm:h-12 md:h-20 lg:h-24 w-auto"
           />
 
-          <div className="leading-tight">
-            <h1 className="text-[14px] sm:text-sm md:text-lg font-bold ">
+          {/* Loading Text */}
+          <div className="leading-tight overflow-hidden">
+
+            <motion.h1
+              className="text-[14px] sm:text-sm md:text-lg font-bold"
+              initial={{ x: -200, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              transition={{ duration: 0.8 }}
+            >
               Municipality of San Jose
-            </h1>
-            <p className="text-[11px] sm:text-xs md:text-sm text-gray-300">
+            </motion.h1>
+
+            <motion.p
+              className="text-[11px] sm:text-xs md:text-sm text-gray-300"
+              initial={{ x: -200, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              transition={{ duration: 1 }}
+            >
               Province of Camarines Sur
-            </p>
+            </motion.p>
+
           </div>
-        </div>
+
+        </motion.div>
 
         {/* DESKTOP NAV */}
         <div className="hidden md:flex items-center gap-2">

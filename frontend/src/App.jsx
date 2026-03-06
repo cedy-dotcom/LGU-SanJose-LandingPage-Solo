@@ -16,8 +16,18 @@ import SocialServices from "./components/Services/SocialServices";
 import CivilRegistryServices from "./components/Services/CivilRegistryServices";
 import TouristSpots from "./components/Tourism/TouristSpots";
 import Festivals from "./components/Tourism/Festivals";
-import Login from "./components/Admin/login-register";
-import Sidebar from "./components/Admin/Sidebar";
+import Login from "./components/Admin/Login";
+import AdminLayout from "./components/Admin/AdminLayout";
+import HomepageAdmin from "./components/Admin/HomepageAdmin";
+import CentralSectorAdmin from "./components/Admin/CentralSectorAdmin";
+import GulfSectorAdmin from "./components/Admin/GulfSectorAdmin";
+import NorthSectorAdmin from "./components/Admin/NorthSectorAdmin";
+import RangasSectorAdmin from "./components/Admin/RangasSectorAdmin";
+import FestivalsAdmin from "./components/Admin/FestivalsAdmin";
+import TouristSpotsAdmin from "./components/Admin/TouristSpotsAdmin";
+import MayorAdmin from "./components/Admin/MayorAdmin";
+import ExecutivesAdmin from "./components/Admin/Executives";
+import LegistativesAdmin from "./components/Admin/Legistatives";
 
 function App() {
   return (
@@ -26,7 +36,21 @@ function App() {
 
         {/* LOGIN PAGE (No Header & Footer) */}
         <Route path="/Login" element={<Login />} />
-        <Route path="/Sidebar" element={<Sidebar />} />
+
+        {/* ADMIN DASHBOARD WITH NESTED ROUTES */}
+        <Route path="/Dashboard" element={<AdminLayout />}>
+          <Route path="homepage" element={<HomepageAdmin />} />
+          <Route path="central-sector" element={<CentralSectorAdmin />} />
+          <Route path="gulf-sector" element={<GulfSectorAdmin />} />
+          <Route path="north-sector" element={<NorthSectorAdmin />} />
+          <Route path="rangas-sector" element={<RangasSectorAdmin />} />
+          <Route path="Festivals" element={<FestivalsAdmin />} />
+          <Route path="TouristSpots" element={<TouristSpotsAdmin />} />
+          <Route path="mayor" element={<MayorAdmin />} />
+          <Route path="executives" element={<ExecutivesAdmin />} />
+          <Route path="legistatives" element={<LegistativesAdmin />} />
+        </Route>
+
 
         {/* ALL OTHER PAGES WITH HEADER + FOOTER */}
         <Route

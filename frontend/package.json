@@ -19,6 +19,7 @@
     "create-router": "^1.1.0",
     "daisyui": "^5.5.19",
     "embla-carousel-react": "^8.6.0",
+    "framer-motion": "^12.35.0",
     "gsap": "^3.14.2",
     "lucide-react": "^0.563.0",
     "motion": "^12.34.2",
