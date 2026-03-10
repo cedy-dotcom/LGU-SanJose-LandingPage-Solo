@@ -1,4 +1,3 @@
-import { NEWDATE } from "mysql/lib/protocol/constants/types.js";
 import { prisma } from "../config/db.js";
 
 const getmayor = async (req, res) => {

@@ -19,6 +19,14 @@ enum MayorStatus {
   Past
 }
 
+model Admin {
+  id String @id @default(uuid())
+  username String @unique
+  password String
+}
+
+
+
 //MODEL 
 model Mayor {
   id String @id @default(uuid())
