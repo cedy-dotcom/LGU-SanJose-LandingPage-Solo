@@ -1,8 +1,8 @@
 import { Router } from "express";
-import { getmayor, addmayor } from "../controllers/mayorController.js";
+import { getMayors, addMayor } from "../controllers/mayorController.js";
 
 const route = Router();
 
-route.get("/", getmayor);
-route.post("/add", addmayor);
+route.get("/", getMayors);
+route.post("/add", addMayor);
 export default route;
