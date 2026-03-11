@@ -39,11 +39,7 @@ const getCurrentMayor = async (req, res) => {
 
 
 const addMayor = async (req, res) => {
-    if (!req.body) {
-        return res.status(400).json({ message: "Request body is missing. Set Content-Type to application/json." });
-    }
-
-    const { fullname, photo, startedAt, status, term } = req.body;
+    const { fullname, startedAt, status, term } = req.body;
 
     try {
         if (!fullname || !status || !term) {
@@ -60,7 +56,7 @@ const addMayor = async (req, res) => {
         const mayor = await prisma.mayor.create({
             data: {
                 fullname,
-                photo: photo ? Buffer.from(photo, "base64") : null,
+                photo: req.file ? req.file.buffer : null,
                 startedAt: startedAt ? new Date(startedAt) : null,
                 status,
                 term,
@@ -78,4 +74,4 @@ const addMayor = async (req, res) => {
     }
 };
 
-export { getMayors, addMayor };
+export { getMayors, getCurrentMayor, addMayor };
