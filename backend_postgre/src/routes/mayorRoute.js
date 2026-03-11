@@ -1,9 +1,10 @@
 import { Router } from "express";
-import { getMayors, addMayor } from "../controllers/mayorController.js";
+import { getMayors, addMayor, getCurrentMayor } from "../controllers/mayorController.js";
 import { upload } from "../middlewares/uploadMiddleware.js";
 
-const route = Router();
+const router = Router();
 
-route.get("/", getMayors);
-route.post("/add", upload.single("photo"), addMayor);
-export default route;
+router.get("/", getMayors);
+router.get("/current", getCurrentMayor);
+router.post("/add", upload.single("photo"), addMayor);
+export default router;
