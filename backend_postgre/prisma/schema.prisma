@@ -55,7 +55,7 @@ model Events{
   updatedAt DateTime
 }
 
-model Legistatives {
+model Legislatives {
   id String @id @default(uuid())
   fullname String
   position String
