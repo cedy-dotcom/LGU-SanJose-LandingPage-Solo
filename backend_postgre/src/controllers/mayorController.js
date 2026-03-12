@@ -15,6 +15,30 @@ const getMayors = async (req, res) => {
   }
 };
 
+const getPastMayors = async (req, res) => {
+    try {
+
+        const mayors = await prisma.mayor.findMany({
+            where: {
+                status: "PAST"
+            }
+        });
+
+        if (mayors.length === 0) {
+            return res.status(404).json({ message: "No past mayors found" });
+        }
+
+        res.status(200).json({
+            message: "Success",
+            data: mayors
+        });
+        
+    } catch (error) {
+        console.error("Error in getPastMayors:", error);
+        res.status(500).json({ message: "Internal server error" });
+    }
+}
+
 const getCurrentMayor = async (req, res) => {
     try {
         
@@ -74,4 +98,4 @@ const addMayor = async (req, res) => {
     }
 };
 
-export { getMayors, getCurrentMayor, addMayor };
+export { getMayors, getCurrentMayor, addMayor, getPastMayors };
