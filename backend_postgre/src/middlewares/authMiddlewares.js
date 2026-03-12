@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken'
 import {prisma} from '../config/db.js'
 
-export const protecRoutes = async (req, res, next) => {
+export const protectRoutes = async (req, res, next) => {
     try {
 
         const token = req.cookies.jwt;
@@ -34,6 +34,7 @@ export const protecRoutes = async (req, res, next) => {
         next();
         
     } catch (error) {
-        res.status(401).json({message: 'Unauthorized - Invalid token'});
+        console.error("Error in protectRoutes middleware:", error);
+        res.status(401).json({ message: "Unauthorized - Invalid token" });
     }
 }

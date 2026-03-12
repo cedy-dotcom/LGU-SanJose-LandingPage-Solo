@@ -1,6 +1,6 @@
 import { prisma } from "../config/db.js";
 
-const getmayor = async (req, res) => {
+const getMayors = async (req, res) => {
     try {
     const mayors = await prisma.mayor.findMany();
 
@@ -15,21 +15,51 @@ const getmayor = async (req, res) => {
   }
 };
 
-const addmayor = async (req, res) => {
-    const { name, status, term } = req.body;
+const getCurrentMayor = async (req, res) => {
+    try {
+        
+        const mayor = await prisma.mayor.findFirst({
+            where: {
+                status: "CURRENT"
+            }
+        });
+        if (!mayor) {
+            return res.status(404).json({ message: "No current mayor found" });
+        }
+        res.json({
+            message: "Success",
+            data: mayor
+        });
+    } catch (error) {
+        console.error("Error in getCurrentMayor:", error);
+        res.status(500).json({ message: "Internal server error" });
+    }
+}
+
+
+
+const addMayor = async (req, res) => {
+    const { fullname, startedAt, status, term } = req.body;
 
     try {
-        if (!name || !status || !term) {
+        if (!fullname || !status || !term) {
             return res.status(400).json({ message: "Missing required fields" });
+        }
+
+        if (status === "CURRENT") {
+            const existing = await prisma.mayor.findFirst({ where: { status: "CURRENT" } });
+            if (existing) {
+                return res.status(409).json({ message: "A current mayor already exists. Set the existing mayor to PAST before adding a new one." });
+            }
         }
 
         const mayor = await prisma.mayor.create({
             data: {
-                name,
+                fullname,
+                photo: req.file ? req.file.buffer : null,
+                startedAt: startedAt ? new Date(startedAt) : null,
                 status,
                 term,
-                createdAt: new Date()
-
             }
         });
 
@@ -44,4 +74,4 @@ const addmayor = async (req, res) => {
     }
 };
 
-export { getmayor, addmayor };
+export { getMayors, getCurrentMayor, addMayor };
