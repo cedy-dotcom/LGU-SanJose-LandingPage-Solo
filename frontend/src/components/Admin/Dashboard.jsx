@@ -6,71 +6,127 @@ import {
   MapPinHouse,
   Plane,
   HandCoins,
-  PencilRuler,
   Info,
   ChevronDown
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { NavLink } from "react-router-dom";
 
 const Dashboard = ({ isOpen, onLinkClick }) => {
 
+  const homeRef = useRef(null);
+  const tourismRef = useRef(null);
+  const serviceRef = useRef(null);
+  const aboutRef = useRef(null);
+
   useGSAP(() => {
+
     gsap.fromTo(
-      ".group1",
-      { y: -50, opacity: 0 },
+      ".admin",
+      { y: -40, opacity: 0 },
       {
         y: 0,
         opacity: 1,
-        stagger: 0.2,
-        duration: 1,
-        ease: "power2.inOut"
+        duration: 0.8,
+        ease: "power3.out"
       }
     );
 
     gsap.fromTo(
-      ".menu-list",
-      { x: -50, opacity: 0 },
+      ".menu-list li",
+      { x: -40, opacity: 0 },
       {
         x: 0,
         opacity: 1,
-        stagger: 0.2,
-        duration: 1,
-        ease: "power2.inOut"
+        stagger: 0.1,
+        duration: 0.6,
+        ease: "power2.out"
       }
     );
+
   }, []);
+
+  const toggleDropdown = (state, setState, ref) => {
+
+    if (!state) {
+      gsap.fromTo(
+        ref.current,
+        { height: 0, opacity: 0 },
+        { height: "auto", opacity: 1, duration: 0.4, ease: "power2.out" }
+      );
+    } else {
+      gsap.to(ref.current, {
+        height: 0,
+        opacity: 0,
+        duration: 0.3,
+        ease: "power2.in"
+      });
+    }
+
+    setState(!state);
+  };
 
   const [homeOpen, setHomeOpen] = useState(false);
   const [tourismOpen, setTourismOpen] = useState(false);
   const [serviceOpen, setServiceOpen] = useState(false);
   const [aboutusOpen, setAboutUsOpen] = useState(false);
+
+  const baseLink =
+    "group relative w-65 py-2 px-3 flex items-center space-x-2 rounded-md font-medium transition-all duration-300";
+
+  const activeLink =
+    "bg-primary/10 text-primary before:absolute before:left-0 before:top-1 before:bottom-1 before:w-1 before:bg-primary before:rounded-r";
+
+  const hoverGlow =
+    "hover:bg-primary/10 hover:shadow-[0_0_10px_rgba(59,130,246,0.4)]";
+
+  const dropdownLink =
+    "block px-3 py-1 rounded-md hover:bg-primary/10 hover:text-primary transition";
+
+  const activeDropdown =
+    "text-primary font-semibold border-l-2 border-primary pl-2";
+
   return (
     <div
       className={`
-        fixed top-0 left-0 z-50 h-screen w-70 md:w-80 
-        bg-base-100 border-r-2 border-base-200 shadow-2xl overflow-y-auto
-        transform transition-transform duration-300 ease-in-out
+        fixed top-0 left-0 z-50 min-h-screen w-70 md:w-80
+        bg-base-100 border-r border-base-300 shadow-xl overflow-hidden
+        transform transition-transform duration-300
         ${isOpen ? "translate-x-0" : "-translate-x-full"}
         lg:translate-x-0 lg:static lg:block
       `}
     >
-      {/* Header */}
-      <div className="sticky top-0 z-40 bg-base-100 w-68 pt-6 pb-6 border-base-300 mx-auto">
-        <span className="uppercase font-mono text-2xl text-center block text-base-content">
-          Admin
-        </span>
+
+      {/* Admin Title */}
+      <div className="admin sticky top-0 z-50 bg-base-100 pt-8 pb-6 border-b border-base-300">
+
+        <div className="flex flex-col items-center">
+
+          <div className="text-xs uppercase tracking-[6px] text-base-content/50">
+            Control Panel
+          </div>
+
+          <div className="text-3xl font-bold tracking-wide bg-linear-to-r from-primary to-secondary bg-clip-text text-transparent">
+            Admin
+          </div>
+
+        </div>
+
       </div>
 
-      <div className="mb-8 flex justify-center">
-        <ul className="menu-list mt-6 flex flex-col space-y-5 mb-6">
+
+      <div className="mb-8 flex justify-center pt-2">
+
+        <ul className="menu-list mt-6 flex flex-col space-y-4 mb-6 overflow-y-auto max-h-[calc(100vh-140px)] pr-2">
 
           {/* Homepage */}
           <li>
             <NavLink
-              to="/Dashboard/homepage"
+              to="/Dashboard/Homepage"
               onClick={onLinkClick}
-              className="w-65 hover:bg-base-content/30 py-2 px-3 rounded-sm flex items-center space-x-2 text-base-content font-medium"
+              className={({ isActive }) =>
+                `${baseLink} ${hoverGlow} ${isActive ? activeLink : "text-base-content"}`
+              }
             >
               <House className="size-5" />
               <span className="grow text-left">Homepage</span>
@@ -79,127 +135,263 @@ const Dashboard = ({ isOpen, onLinkClick }) => {
 
           {/* Barangay */}
           <li>
+
             <button
-              onClick={() => setHomeOpen(!homeOpen)}
-              className="w-65 hover:bg-base-content/30 py-2 px-3 rounded-sm flex items-center space-x-2 text-base-content font-medium"
+              onClick={() =>
+                toggleDropdown(homeOpen, setHomeOpen, homeRef)
+              }
+              className={`${baseLink} ${hoverGlow}`}
             >
               <MapPinHouse className="size-5" />
               <span className="grow text-left">Barangay</span>
-              {homeOpen ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+
+              <ChevronDown
+                size={20}
+                className={`transition-transform duration-300 ${
+                  homeOpen ? "rotate-180" : ""
+                }`}
+              />
             </button>
 
-            {homeOpen && (
-              <ul className="mt-2 space-y-2 ml-7 text-sm w-48">
-                <li>
-                  <NavLink to="/Dashboard/central-sector">Central Sector</NavLink>
-                </li>
-                <li>
-                  <NavLink to="/Dashboard/gulf-sector">Gulf Sector</NavLink>
-                </li>
-                <li>
-                  <NavLink to="/Dashboard/north-sector">North Sector</NavLink>
-                </li>
-                <li>
-                  <NavLink to="/Dashboard/rangas-sector">Rangas Sector</NavLink>
-                </li>
-              </ul>
-            )}
+            <ul
+              ref={homeRef}
+              className="overflow-hidden ml-7 text-sm space-y-2"
+              style={{ height: 0 }}
+            >
+
+              <li>
+                <NavLink
+                  to="/Dashboard/central-sector"
+                  className={({ isActive }) =>
+                    `${dropdownLink} ${isActive ? activeDropdown : ""}`
+                  }
+                >
+                  Central Sector
+                </NavLink>
+              </li>
+
+              <li>
+                <NavLink
+                  to="/Dashboard/gulf-sector"
+                  className={({ isActive }) =>
+                    `${dropdownLink} ${isActive ? activeDropdown : ""}`
+                  }
+                >
+                  Gulf Sector
+                </NavLink>
+              </li>
+
+              <li>
+                <NavLink
+                  to="/Dashboard/north-sector"
+                  className={({ isActive }) =>
+                    `${dropdownLink} ${isActive ? activeDropdown : ""}`
+                  }
+                >
+                  North Sector
+                </NavLink>
+              </li>
+
+              <li>
+                <NavLink
+                  to="/Dashboard/rangas-sector"
+                  className={({ isActive }) =>
+                    `${dropdownLink} ${isActive ? activeDropdown : ""}`
+                  }
+                >
+                  Rangas Sector
+                </NavLink>
+              </li>
+
+            </ul>
+
           </li>
 
           {/* Tourism */}
           <li>
+
             <button
-              onClick={() => setTourismOpen(!tourismOpen)}
-              className="w-65 hover:bg-base-content/30 py-2 px-3 rounded-sm flex items-center space-x-2 text-base-content font-medium"
+              onClick={() =>
+                toggleDropdown(tourismOpen, setTourismOpen, tourismRef)
+              }
+              className={`${baseLink} ${hoverGlow}`}
             >
               <Plane className="size-5" />
               <span className="grow text-left">Tourism</span>
-              {tourismOpen ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+
+              <ChevronDown
+                size={20}
+                className={`transition-transform duration-300 ${
+                  tourismOpen ? "rotate-180" : ""
+                }`}
+              />
             </button>
 
-            {tourismOpen && (
-              <ul className="mt-2 space-y-2 ml-7 text-sm w-48">
-                <li>
-                  <NavLink to="/Dashboard/TouristSpots">Tourist Spots</NavLink>
-                </li>
-                <li>
-                  <NavLink to="/Dashboard/Festivals">Festivals</NavLink>
-                </li>
-              </ul>
-            )}
+            <ul
+              ref={tourismRef}
+              className="overflow-hidden ml-7 text-sm space-y-2"
+              style={{ height: 0 }}
+            >
+
+              <li>
+                <NavLink
+                  to="/Dashboard/TouristSpots"
+                  className={({ isActive }) =>
+                    `${dropdownLink} ${isActive ? activeDropdown : ""}`
+                  }
+                >
+                  Tourist Spots
+                </NavLink>
+              </li>
+
+              <li>
+                <NavLink
+                  to="/Dashboard/Festivals"
+                  className={({ isActive }) =>
+                    `${dropdownLink} ${isActive ? activeDropdown : ""}`
+                  }
+                >
+                  Festivals
+                </NavLink>
+              </li>
+
+            </ul>
+
           </li>
 
           {/* Services */}
           <li>
+
             <button
-              onClick={() => setServiceOpen(!serviceOpen)}
-              className="w-65 hover:bg-base-content/30 py-2 px-3 rounded-sm flex items-center space-x-2 text-base-content font-medium"
+              onClick={() =>
+                toggleDropdown(serviceOpen, setServiceOpen, serviceRef)
+              }
+              className={`${baseLink} ${hoverGlow}`}
             >
               <HandCoins className="size-5" />
               <span className="grow text-left">Services</span>
-              {serviceOpen ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+
+              <ChevronDown
+                size={20}
+                className={`transition-transform duration-300 ${
+                  serviceOpen ? "rotate-180" : ""
+                }`}
+              />
             </button>
 
-            {serviceOpen && (
-              <ul className="mt-2 space-y-2 ml-7 text-sm w-48">
-                <li>
-                  <NavLink to="">
-                    Online 
-                  </NavLink>
-                </li>
-                <li>
-                  <NavLink to="">
-                    not online
-                  </NavLink>
-                </li>
-                <li>
-                  <NavLink to="">
-                    Tasks Used During services
-                  </NavLink>
-                </li>
-                <li>
-                  <NavLink to="">
-                    Conclusion of the Evaluation
-                  </NavLink>
-                </li>
-              </ul>
-            )}
+            <ul
+              ref={serviceRef}
+              className="overflow-hidden ml-7 text-sm space-y-2"
+              style={{ height: 0 }}
+            >
+
+              <li>
+                <NavLink
+                  to=""
+                  className={dropdownLink}
+                >
+                  Online
+                </NavLink>
+              </li>
+
+              <li>
+                <NavLink
+                  to=""
+                  className={dropdownLink}
+                >
+                  Not Online
+                </NavLink>
+              </li>
+
+              <li>
+                <NavLink
+                  to=""
+                  className={dropdownLink}
+                >
+                  Tasks Used During Services
+                </NavLink>
+              </li>
+
+              <li>
+                <NavLink
+                  to=""
+                  className={dropdownLink}
+                >
+                  Evaluation Conclusion
+                </NavLink>
+              </li>
+
+            </ul>
+
           </li>
 
           {/* About Us */}
           <li>
+
             <button
-              onClick={() => setAboutUsOpen(!aboutusOpen)}
-              className="w-65 hover:bg-base-content/30 py-2 px-3 rounded-sm flex items-center space-x-2 text-base-content font-medium"
+              onClick={() =>
+                toggleDropdown(aboutusOpen, setAboutUsOpen, aboutRef)
+              }
+              className={`${baseLink} ${hoverGlow}`}
             >
               <Info className="size-5" />
               <span className="grow text-left">About Us</span>
-              {aboutusOpen ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+
+              <ChevronDown
+                size={20}
+                className={`transition-transform duration-300 ${
+                  aboutusOpen ? "rotate-180" : ""
+                }`}
+              />
             </button>
 
-            {aboutusOpen && (
-              <ul className="mt-2 space-y-2 ml-7 text-sm w-48">
-                <li>
-                  <NavLink to="/Dashboard/mayor">
-                    Office of the mayor 
-                  </NavLink>
-                </li>
-                <li>
-                  <NavLink to="/Dashboard/legistatives">
-                    Legistatives
-                  </NavLink>
-                </li>
-                <li>
-                  <NavLink to="/Dashboard/executives">
-                    Executives
-                  </NavLink>
-                </li>
-              </ul>
-            )}
+            <ul
+              ref={aboutRef}
+              className="overflow-hidden ml-7 text-sm space-y-2"
+              style={{ height: 0 }}
+            >
+
+              <li>
+                <NavLink
+                  to="/Dashboard/mayor"
+                  className={({ isActive }) =>
+                    `${dropdownLink} ${isActive ? activeDropdown : ""}`
+                  }
+                >
+                  Office of the Mayor
+                </NavLink>
+              </li>
+
+              <li>
+                <NavLink
+                  to="/Dashboard/legistatives"
+                  className={({ isActive }) =>
+                    `${dropdownLink} ${isActive ? activeDropdown : ""}`
+                  }
+                >
+                  Legislatives
+                </NavLink>
+              </li>
+
+              <li>
+                <NavLink
+                  to="/Dashboard/executives"
+                  className={({ isActive }) =>
+                    `${dropdownLink} ${isActive ? activeDropdown : ""}`
+                  }
+                >
+                  Executives
+                </NavLink>
+              </li>
+
+            </ul>
+
           </li>
 
         </ul>
+
       </div>
+
     </div>
   );
 };

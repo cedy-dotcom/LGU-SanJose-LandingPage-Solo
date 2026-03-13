@@ -3,13 +3,15 @@ import { Outlet } from "react-router-dom";
 
 const AdminLayout = () => {
   return (
-    <div className="flex min-h-screen bg-base-200">
+    <div className="bg-base-200 min-h-screen">
 
       {/* Sidebar */}
-      <Dashboard isOpen={true} />
+      <div className="fixed left-0 top-0 h-full w-64">
+        <Dashboard isOpen={true} />
+      </div>
 
       {/* Right Content */}
-      <div className="flex-1 p-6">
+      <div className="ml-80 p-6 min-h-screen overflow-y-auto">
         <Outlet />
       </div>
 

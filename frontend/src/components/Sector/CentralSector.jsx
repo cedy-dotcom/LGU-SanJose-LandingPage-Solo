@@ -1,4 +1,7 @@
+import { useNavigate } from "react-router-dom";
+
 function CentralSector() {
+  const navigate = useNavigate();
   return (
     <>
       <div className="w-full flex justify-center mt-6 sm:mt-8 md:mt-10 px-4">
@@ -23,9 +26,20 @@ function CentralSector() {
             />
 
             <figcaption className="mt-3 text-center px-2 sm:px-0">
+                {/* Name */}
                 <p className="font-semibold text-base sm:text-lg md:text-xl text-gray-700 leading-tight">
                      Hon. Alvin Pogi
                 </p>
+                {/* Location */}
+                <a
+                  href="https://maps.app.goo.gl/2Jatz4s1JhwNUKv5A"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-gray-500 hover:text-blue-500 transition flex items-center justify-center gap-1 sm:gap-1.5 text-xs sm:text-sm italic"
+                >
+                  <i className="text-xs sm:text-sm md:text-base"></i>
+                  View Location
+                </a>
             </figcaption>
           </figure>
 
@@ -46,18 +60,21 @@ function CentralSector() {
                 <li>haghs</li>
               </ul>
 
-            <div className="mt-auto flex justify-center md:justify-end">
-              <button className="
-                px-5 py-2 
-                text-sm sm:text-base
-                bg-blue-600 text-white 
-                rounded-lg 
-                hover:bg-blue-700 
-                transition
-              ">
-                View More
-              </button>
-            </div>
+              <div className="mt-auto flex justify-center md:justify-end">
+                <button
+                  onClick={() => navigate("/BrgyOfficials")}
+                  className="
+                    px-5 py-2 
+                    text-sm sm:text-base
+                    bg-blue-600 text-white 
+                    rounded-lg 
+                    hover:bg-blue-700 
+                    transition
+                  "
+                >
+                  Officials
+                </button>
+              </div>
           </div>
         </div>
       </section>

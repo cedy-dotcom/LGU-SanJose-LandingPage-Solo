@@ -13,17 +13,110 @@ datasource db {
   provider = "mysql"
 }
 
-model User { 
-  id    Int     @id @default(autoincrement()) 
-  email String  @unique
-  name  String?
-  posts Post[]
-} 
-model Post { 
-  id        Int     @id @default(autoincrement()) 
-  title     String
-  content   String? @db.Text
-  published Boolean @default(false) 
-  author    User    @relation(fields: [authorId], references: [id]) 
-  authorId  Int
-} 
+//ENUMS
+enum Status {
+  CURRENT
+  PAST
+}
+
+enum EventStatus {
+  UPCOMING
+  ONGOING
+  COMPLETED
+  CANCELLED
+}
+
+enum ExecutivePosition {
+  VICE_MAYOR
+  MUNICIPAL_COUNCILOR
+}
+
+enum BaranggayPosition {
+  BARANGGAY_CAPTAIN
+  BARANGGAY_COUNCILOR
+}
+
+model Admin {
+  id String @id @default(uuid())
+  username String @unique
+  password String
+}
+
+model Events{
+  id String @id @default(uuid())
+  title String
+  description String?
+  eventStatus EventStatus
+  link String?
+  venue String
+  image Bytes?
+  date DateTime
+  createdAt DateTime
+  updatedAt DateTime
+}
+
+model Legislatives {
+  id String @id @default(uuid())
+  fullname String
+  position String
+  photo Bytes?//this is for blob. //String? this is for url
+  status Status
+  startedAt DateTime?
+  endedAT DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Executives {
+  id String @id @default(uuid())
+  fullname String
+  position ExecutivePosition
+  photo Bytes?//this is for blob. //String? this is for url
+  term String
+  status Status
+  startedAt DateTime?
+  endedAT DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model BaranggayOfficial {
+  id String @id @default(uuid())
+  fullname String
+  position BaranggayPosition
+  photo Bytes?//this is for blob. //String? this is for url
+  term String
+  status Status
+  startedAt DateTime?
+  endedAT DateTime?
+  baranggayId String
+  baranggay Baranggay @relation(fields: [baranggayId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Baranggay {
+  id String @id @default(uuid())
+  name String
+  image Bytes?
+  population Int?
+  landArea Float?
+  latitude Float?
+  longitude Float?
+  officials BaranggayOfficial[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+ 
+model Mayor {
+  id String @id @default(uuid())
+  fullname String 
+  photo Bytes?//this is for blob. //String? this is for url
+  term String
+  status Status
+  startedAt DateTime?
+  endedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

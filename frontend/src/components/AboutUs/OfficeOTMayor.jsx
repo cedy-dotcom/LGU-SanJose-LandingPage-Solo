@@ -19,7 +19,7 @@ function OfficeOTMayor () {
                         
                         <div >
                             <h2 className="text-2xl font-semibold underline">
-                                Hon. Jerold B. Pena
+                                Hon. Jerold B. Peña
                             </h2>
                             <p className="text-gray-600 text-center">Municipal Mayor</p>
                             <p className="mt-2"><strong>Term:</strong> Current</p>

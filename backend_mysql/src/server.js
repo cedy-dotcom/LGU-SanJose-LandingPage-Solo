@@ -1,7 +1,15 @@
 import express from "express";
-import mayorRoute from "./routes/mayorRoute.js"
+import mayorRoute from "./routes/mayorRoute.js";
+
+
 const app = express();
 
+//Body Parsing Middlewares
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+
+//API Routes
 app.use("/", mayorRoute);
 
 const PORT = 4000;

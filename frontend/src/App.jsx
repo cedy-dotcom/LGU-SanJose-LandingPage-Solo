@@ -28,6 +28,8 @@ import TouristSpotsAdmin from "./components/Admin/TouristSpotsAdmin";
 import MayorAdmin from "./components/Admin/MayorAdmin";
 import ExecutivesAdmin from "./components/Admin/Executives";
 import LegistativesAdmin from "./components/Admin/Legistatives";
+import BrgyOfficials from "./components/Sector/BrgyOfficials";
+import CentralOfficials from "./components/Admin/CentralOfficials";
 
 function App() {
   return (
@@ -49,6 +51,8 @@ function App() {
           <Route path="mayor" element={<MayorAdmin />} />
           <Route path="executives" element={<ExecutivesAdmin />} />
           <Route path="legistatives" element={<LegistativesAdmin />} />
+          <Route path="CentralOfficials" element={<CentralOfficials />} />
+
         </Route>
 
 
@@ -74,6 +78,8 @@ function App() {
                 <Route path="/OnlineServices" element={<OnlineServices />} />
                 <Route path="/SocialServices" element={<SocialServices />} />
                 <Route path="/CivilRegistryServices" element={<CivilRegistryServices />} />
+
+                <Route path="/BrgyOfficials" element={<BrgyOfficials />} />
               </Routes>
               <Footer />
             </>
