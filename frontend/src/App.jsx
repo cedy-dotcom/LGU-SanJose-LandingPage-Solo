@@ -28,20 +28,29 @@ import TouristSpotsAdmin from "./components/Admin/TouristSpotsAdmin";
 import MayorAdmin from "./components/Admin/MayorAdmin";
 import ExecutivesAdmin from "./components/Admin/Executives";
 import LegistativesAdmin from "./components/Admin/Legistatives";
+import EventsAdmin from "./components/Admin/EventsAdmin";
 import BrgyOfficials from "./components/Sector/BrgyOfficials";
 import CentralOfficials from "./components/Admin/CentralOfficials";
+import PublicRoute from "./components/routes/publicRoutes";
+import ProtectedRoute from "./components/routes/ProtectedRoute";
+
 
 function App() {
+
+ 
+
+ 
   return (
     <Router>
       <Routes>
 
         {/* LOGIN PAGE (No Header & Footer) */}
-        <Route path="/Login" element={<Login />} />
+        <Route path="/Login" element={<PublicRoute><Login /></PublicRoute>} />
 
         {/* ADMIN DASHBOARD WITH NESTED ROUTES */}
-        <Route path="/Dashboard" element={<AdminLayout />}>
+        <Route path="/Dashboard" element={<ProtectedRoute><AdminLayout /></ProtectedRoute>}>
           <Route path="homepage" element={<HomepageAdmin />} />
+          <Route path="events" element={<EventsAdmin />} />
           <Route path="central-sector" element={<CentralSectorAdmin />} />
           <Route path="gulf-sector" element={<GulfSectorAdmin />} />
           <Route path="north-sector" element={<NorthSectorAdmin />} />

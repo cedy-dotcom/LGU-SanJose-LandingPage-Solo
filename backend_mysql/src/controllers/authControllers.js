@@ -43,3 +43,7 @@ export const logout = async(_, res) => {
     }
 
 }
+
+export const checkAuth = async (req, res) => {
+    res.status(200).json({message: "Hello", id: req.id});
+}
