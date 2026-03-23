@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { getMayors, addMayor, getCurrentMayor, getPastMayors } from "../controllers/mayorController.js";
-import { upload } from "../middlewares/uploadMiddleware.js";
+import { getMayors, addMayor, getCurrentMayor, getPastMayors, deleteMayors, updateMayors } from "../controllers/mayorControllers.js";
+import { upload } from "../middlewares/uploadMiddlewares.js";
 
 const router = Router();
 
@@ -8,4 +8,7 @@ router.get("/", getMayors);
 router.get("/past", getPastMayors);
 router.get("/current", getCurrentMayor);
 router.post("/add", upload.single("photo"), addMayor);
+router.delete("/delete/:id", deleteMayors);
+router.patch("/update/:id", upload.single("photo"), updateMayors);
+
 export default router;

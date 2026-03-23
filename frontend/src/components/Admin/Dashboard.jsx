@@ -7,12 +7,25 @@ import {
   Plane,
   HandCoins,
   Info,
-  ChevronDown
+  ChevronDown,
+  LogOut
 } from "lucide-react";
 import { useState, useRef } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
+import { useSignout } from "../Hooks/useAuth";
 
 const Dashboard = ({ isOpen, onLinkClick }) => {
+
+  const navigate = useNavigate();
+const { mutate: logout } = useSignout();
+
+  const handleLogout = () => {
+  logout(undefined, {
+    onSuccess: () => {
+      navigate("/login");
+    }
+  });
+};
 
   const homeRef = useRef(null);
   const tourismRef = useRef(null);
@@ -115,7 +128,7 @@ const Dashboard = ({ isOpen, onLinkClick }) => {
       </div>
 
 
-      <div className="mb-8 flex justify-center pt-2">
+      <div className="mb-8 flex justify-center">
 
         <ul className="menu-list mt-6 flex flex-col space-y-4 mb-6 overflow-y-auto max-h-[calc(100vh-140px)] pr-2">
 
@@ -386,6 +399,16 @@ const Dashboard = ({ isOpen, onLinkClick }) => {
 
             </ul>
 
+          </li>
+
+          <li>
+            <button
+              onClick={handleLogout}
+              className={`${baseLink} ${hoverGlow} text-base-content cursor-pointer`}
+            >
+              <LogOut className="size-5" />
+              <span className="grow text-left">LogOut</span>
+            </button>
           </li>
 
         </ul>

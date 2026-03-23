@@ -3,10 +3,9 @@ import {
   Carousel,
   CarouselContent,
   CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
 } from "@/components/ui/carousel";
 
+import EventsCarousel from "./Events";
 import ServicesHeroSection from "./ServicesHeroSection";
 import MissionVision from "./MissionVision";
 
@@ -50,7 +49,7 @@ function HeroSection() {
                 key={index}
                 className={currentIndex === index ? "block" : "hidden"}
               >
-                <div className="w-full h-64 sm:h-80 md:h-[555px] overflow-hidden relative">
+                <div className="w-full h-64 sm:h-80 md:h-138.75 overflow-hidden relative">
                   <img
                     src={slide.img}
                     alt={slide.title}
@@ -84,6 +83,7 @@ function HeroSection() {
         </Carousel>
       </div>
 
+      <EventsCarousel/>
       <ServicesHeroSection />
       <MissionVision />
     </>

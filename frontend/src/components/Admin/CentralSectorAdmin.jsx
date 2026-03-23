@@ -235,7 +235,8 @@ setNotificationType("success");
                     onDragOver={handleDragOver}
                     onDragLeave={handleDragLeave}
                     onDrop={handleDrop}
-                    className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer mb-3 transition ${dragActive ? "border-blue-500 bg-blue-50" : "border-gray-300 hover:border-blue-400"}`}
+                    className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer mb-3 transition 
+                      ${dragActive ? "border-blue-500 bg-blue-50" : "border-gray-300 hover:border-blue-400"}`}
                   >
                     {!preview ? (
                       <>

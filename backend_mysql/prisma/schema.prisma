@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
   output   = "../src/generated/prisma"
@@ -13,110 +7,125 @@ datasource db {
   provider = "mysql"
 }
 
-//ENUMS
-enum Status {
-  CURRENT
-  PAST
+model admin {
+  id       String @id @default(uuid())
+  username String @unique(map: "Admin_username_key")
+  password String
 }
 
-enum EventStatus {
+model baranggay {
+  id                String              @id
+  name              String
+  image             Bytes?
+  population        Int?
+  landArea          Float?
+  latitude          Float?
+  longitude         Float?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime
+  baranggayofficial baranggayofficial[]
+}
+
+model baranggayofficial {
+  id          String                     @id
+  fullname    String
+  position    baranggayofficial_position
+  photo       Bytes?
+  term        String
+  status      baranggayofficial_status
+  startedAt   DateTime?
+  endedAT     DateTime?
+  baranggayId String
+  createdAt   DateTime                   @default(now())
+  updatedAt   DateTime
+  baranggay   baranggay                  @relation(fields: [baranggayId], references: [id], map: "BaranggayOfficial_baranggayId_fkey")
+
+  @@index([baranggayId], map: "BaranggayOfficial_baranggayId_fkey")
+}
+
+model events {
+  id          String             @id
+  title       String
+  description String?
+  eventStatus events_eventStatus
+  link        String?
+  venue       String
+  image       Bytes?
+  date        DateTime
+  createdAt   DateTime
+  updatedAt   DateTime
+}
+
+model executives {
+  id        String              @id
+  fullname  String
+  position  executives_position
+  photo     Bytes?
+  term      String
+  status    executives_status
+  startedAt DateTime?
+  endedAT   DateTime?
+  createdAt DateTime            @default(now())
+  updatedAt DateTime
+}
+
+model legislatives {
+  id        String              @id
+  fullname  String
+  position  String
+  photo     Bytes?
+  status    legislatives_status
+  startedAt DateTime?
+  endedAT   DateTime?
+  createdAt DateTime            @default(now())
+  updatedAt DateTime
+}
+
+model mayor {
+  id        String       @id @default(uuid())
+  fullname  String
+  photo     String?
+  term      String
+  status    mayor_status
+  startedAt DateTime?
+  endedAt   DateTime?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+}
+
+enum baranggayofficial_position {
+  BARANGGAY_CAPTAIN
+  BARANGGAY_COUNCILOR
+}
+
+enum executives_position {
+  VICE_MAYOR
+  MUNICIPAL_COUNCILOR
+}
+
+enum events_eventStatus {
   UPCOMING
   ONGOING
   COMPLETED
   CANCELLED
 }
 
-enum ExecutivePosition {
-  VICE_MAYOR
-  MUNICIPAL_COUNCILOR
+enum legislatives_status {
+  CURRENT
+  PAST
 }
 
-enum BaranggayPosition {
-  BARANGGAY_CAPTAIN
-  BARANGGAY_COUNCILOR
+enum mayor_status {
+  CURRENT
+  PAST
 }
 
-model Admin {
-  id String @id @default(uuid())
-  username String @unique
-  password String
+enum baranggayofficial_status {
+  CURRENT
+  PAST
 }
 
-model Events{
-  id String @id @default(uuid())
-  title String
-  description String?
-  eventStatus EventStatus
-  link String?
-  venue String
-  image Bytes?
-  date DateTime
-  createdAt DateTime
-  updatedAt DateTime
-}
-
-model Legislatives {
-  id String @id @default(uuid())
-  fullname String
-  position String
-  photo Bytes?//this is for blob. //String? this is for url
-  status Status
-  startedAt DateTime?
-  endedAT DateTime?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-model Executives {
-  id String @id @default(uuid())
-  fullname String
-  position ExecutivePosition
-  photo Bytes?//this is for blob. //String? this is for url
-  term String
-  status Status
-  startedAt DateTime?
-  endedAT DateTime?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-model BaranggayOfficial {
-  id String @id @default(uuid())
-  fullname String
-  position BaranggayPosition
-  photo Bytes?//this is for blob. //String? this is for url
-  term String
-  status Status
-  startedAt DateTime?
-  endedAT DateTime?
-  baranggayId String
-  baranggay Baranggay @relation(fields: [baranggayId], references: [id])
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-model Baranggay {
-  id String @id @default(uuid())
-  name String
-  image Bytes?
-  population Int?
-  landArea Float?
-  latitude Float?
-  longitude Float?
-  officials BaranggayOfficial[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
- 
-model Mayor {
-  id String @id @default(uuid())
-  fullname String 
-  photo Bytes?//this is for blob. //String? this is for url
-  term String
-  status Status
-  startedAt DateTime?
-  endedAt DateTime?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+enum executives_status {
+  CURRENT
+  PAST
 }

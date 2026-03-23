@@ -1,9 +1,14 @@
+
 import Dashboard from "./Dashboard";
-import { Outlet } from "react-router-dom";
+import { Outlet} from "react-router-dom";
 
 const AdminLayout = () => {
+ 
   return (
     <div className="bg-base-200 min-h-screen">
+
+  
+      
 
       {/* Sidebar */}
       <div className="fixed left-0 top-0 h-full w-64">
