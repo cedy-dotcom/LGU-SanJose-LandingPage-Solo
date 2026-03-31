@@ -1,33 +1,58 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { axiosInstance } from "../../lib/axios.js";
+import { getImageUrl } from "../../lib/imagehelper.js";
 
 const FestivalsAdmin = () => {
   const [open, setOpen] = useState(false);
 
   const [title, setTitle] = useState("");
+  const [synopsis, setSynopsis] = useState("");
   const [description, setDescription] = useState("");
 
+  const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
   const [fileName, setFileName] = useState("");
   const [dragActive, setDragActive] = useState(false);
 
   const [data, setData] = useState([]);
-  const [editIndex, setEditIndex] = useState(null);
+  const [editId, setEditId] = useState(null);
 
   const [notification, setNotification] = useState("");
   const [notificationType, setNotificationType] = useState("success");
 
+// 1️⃣ Define fetchFestivals outside useEffect
+const fetchFestivals = async () => {
+  try {
+    const res = await axiosInstance.get("/tourism/festival");
+    setData(res.data.data);
+  } catch (error) {
+    console.error("Error fetching festivals:", error);
+  }
+};
+
+// 2️⃣ Call it in useEffect safely
+useEffect(() => {
+  const load = async () => {
+    await fetchFestivals();
+  };
+  load();
+}, []);
+
   // Reset form
   const resetForm = () => {
     setTitle("");
+    setSynopsis("");
     setDescription("");
+    setFile(null);
     setPreview(null);
     setFileName("");
-    setEditIndex(null);
+    setEditId(null);
   };
 
   // Handle image upload
   const handleImageUpload = (file) => {
     if (!file) return;
+    setFile(file);
     setFileName(file.name);
 
     const reader = new FileReader();
@@ -47,85 +72,98 @@ const FestivalsAdmin = () => {
   const removeImage = () => {
     setPreview(null);
     setFileName("");
+    setFile(null);
   };
 
   // SAVE (Add or Edit)
-  const handleSave = () => {
-    if (!title || !description) {
-      alert("Title and Description are required!");
+  const handleSave = async () => {
+    if (!title || !synopsis || !description) {
+      alert("Title, Synopsis, and Description are required!");
       return;
     }
 
     if (!window.confirm("Are you sure you want to save this?")) return;
 
-    const newEntry = {
-      title,
-      description,
-      image: preview,
-    };
+    try {
+      const formData = new FormData();
+      formData.append("title", title);
+      formData.append("synopsis", synopsis);
+      formData.append("description", description);
+      formData.append("type", "FESTIVAL");
+      if (file) formData.append("photo", file);
 
-    if (editIndex !== null) {
-      const updated = [...data];
-      updated[editIndex] = newEntry;
-      setData(updated);
+      if (editId) {
+        // Edit existing festival
+        await axiosInstance.patch(`/tourism/update/${editId}`, formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+        setNotification("Successfully Updated!");
+      } else {
+        // Add new festival
+        await axiosInstance.post("/tourism/add", formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+        setNotification("Successfully Added!");
+      }
 
-      setNotification("Successfully Updated!");
       setNotificationType("success");
-    } else {
-      setData([...data, newEntry]);
+      resetForm();
+      setOpen(false);
+      fetchFestivals();
 
-      setNotification("Successfully Added!");
-      setNotificationType("success");
+    } catch (error) {
+      console.error(error);
+      setNotification("Failed to save!");
+      setNotificationType("error");
     }
 
-    resetForm();
-    setOpen(false);
     setTimeout(() => setNotification(""), 3000);
   };
 
   // EDIT
-  const handleEdit = (index) => {
-    const item = data[index];
-    setTitle(item.title);
-    setDescription(item.description);
-    setPreview(item.image);
-    setEditIndex(index);
+  const handleEdit = (festival) => {
+    setTitle(festival.title);
+    setSynopsis(festival.synopsis);
+    setDescription(festival.description);
+    setPreview(getImageUrl(festival.photo));
+    setEditId(festival.id);
     setOpen(true);
   };
 
   // DELETE
-  const handleDelete = (index) => {
+  const handleDelete = async (id) => {
     if (!window.confirm("Delete this festival?")) return;
 
-    setData((prev) => prev.filter((_, i) => i !== index));
-
-    setNotification("Successfully Deleted!");
-    setNotificationType("error");
+    try {
+      await axiosInstance.delete(`/tourism/delete/${id}`);
+      setNotification("Successfully Deleted!");
+      setNotificationType("error");
+      fetchFestivals();
+    } catch (error) {
+      console.error(error);
+      setNotification("Failed to delete!");
+      setNotificationType("error");
+    }
 
     setTimeout(() => setNotification(""), 3000);
   };
 
   return (
     <div className="p-6 bg-white rounded-xl shadow">
-
-      {/* 🔔 Notification (same style as yours) */}
       {notification && (
         <div
           className={`fixed top-6 left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-lg text-center border shadow-lg transition-all duration-300
-            ${
-              notificationType === "success"
-                ? "bg-green-100 text-green-700 border-green-300"
-                : "bg-red-100 text-red-700 border-red-300"
+            ${notificationType === "success"
+              ? "bg-green-100 text-green-700 border-green-300"
+              : "bg-red-100 text-red-700 border-red-300"
             }`}
         >
           {notification}
         </div>
       )}
 
-      {/* HEADER */}
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold">Festivals</h1>
-
         <button
           onClick={() => { resetForm(); setOpen(true); }}
           className="bg-blue-800 text-white px-4 py-2 rounded-md hover:bg-primary/80"
@@ -140,48 +178,43 @@ const FestivalsAdmin = () => {
           <tr className="bg-base-200">
             <th className="p-3 border">Image</th>
             <th className="p-3 border">Title</th>
+            <th className="p-3 border">Synopsis</th>
             <th className="p-3 border">Description</th>
             <th className="p-3 border text-center">Actions</th>
           </tr>
         </thead>
-
         <tbody>
           {data.length === 0 ? (
             <tr>
-              <td colSpan="4" className="text-center p-4 text-gray-500">
+              <td colSpan="5" className="text-center p-4 text-gray-500">
                 No festivals yet
               </td>
             </tr>
           ) : (
-            data.map((item, index) => (
-              <tr key={index}>
+            data.map((item) => (
+              <tr key={item.id}>
                 <td className="p-3 border">
-                  {item.image && (
+                  {item.photo && (
                     <img
-                      src={item.image}
+                      src={getImageUrl(item.photo)}
                       alt="festival"
                       className="w-16 h-16 object-cover rounded"
                     />
                   )}
                 </td>
-
                 <td className="p-3 border">{item.title}</td>
-
-                <td className="p-3 border whitespace-pre-line">
-                  {item.description}
-                </td>
-
+                <td className="p-3 border whitespace-pre-line">{item.synopsis}</td>
+                <td className="p-3 border whitespace-pre-line">{item.description}</td>
                 <td className="p-3 border">
                   <div className="flex justify-center gap-2">
                     <button
-                      onClick={() => handleEdit(index)}
+                      onClick={() => handleEdit(item)}
                       className="bg-yellow-500 text-white px-3 py-1 rounded"
                     >
                       Edit
                     </button>
-
                     <button
-                      onClick={() => handleDelete(index)}
+                      onClick={() => handleDelete(item.id)}
                       className="bg-red-500 text-white px-3 py-1 rounded"
                     >
                       Delete
@@ -198,15 +231,13 @@ const FestivalsAdmin = () => {
       {open && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center">
           <div className="bg-white w-96 p-6 rounded-lg shadow">
-
             <h2 className="text-lg font-semibold mb-4">
-              {editIndex !== null ? "Edit Festival" : "Add Festival"}
+              {editId ? "Edit Festival" : "Add Festival"}
             </h2>
 
             {/* IMAGE UPLOAD */}
             <div className="mb-4">
               <label className="text-sm font-medium block mb-2">Upload Image</label>
-
               <div
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
@@ -218,42 +249,22 @@ const FestivalsAdmin = () => {
                   <>
                     <p className="text-gray-500 mb-2">Drag & Drop image here</p>
                     <p className="text-sm text-gray-400 mb-3">or click to upload</p>
-
                     <label className="bg-blue-600 text-white px-4 py-2 rounded cursor-pointer">
                       Choose Image
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handleFileChange}
-                        className="hidden"
-                      />
+                      <input type="file" accept="image/*" onChange={handleFileChange} className="hidden"/>
                     </label>
                   </>
                 ) : (
                   <div className="relative group">
-                    <img
-                      src={preview}
-                      alt="preview"
-                      className="w-full h-44 object-cover rounded-lg"
-                    />
-
+                    <img src={preview} alt="preview" className="w-full h-44 object-cover rounded-lg"/>
                     <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-3 rounded-lg">
                       <label className="bg-white px-3 py-1 rounded cursor-pointer text-sm">
                         Replace
-                        <input type="file" onChange={handleFileChange} className="hidden" />
+                        <input type="file" onChange={handleFileChange} className="hidden"/>
                       </label>
-
-                      <button
-                        onClick={removeImage}
-                        className="bg-red-500 text-white px-3 py-1 rounded text-sm"
-                      >
-                        Remove
-                      </button>
+                      <button onClick={removeImage} className="bg-red-500 text-white px-3 py-1 rounded text-sm">Remove</button>
                     </div>
-
-                    {fileName && (
-                      <p className="text-xs text-gray-500 mt-2 truncate">{fileName}</p>
-                    )}
+                    {fileName && <p className="text-xs text-gray-500 mt-2 truncate">{fileName}</p>}
                   </div>
                 )}
               </div>
@@ -267,7 +278,13 @@ const FestivalsAdmin = () => {
               onChange={(e) => setTitle(e.target.value)}
               className="w-full border p-2 rounded mb-3"
             />
-
+            <input
+              type="text"
+              placeholder="Synopsis"
+              value={synopsis}
+              onChange={(e) => setSynopsis(e.target.value)}
+              className="w-full border p-2 rounded mb-3"
+            />
             <textarea
               placeholder="Description"
               value={description}
@@ -276,21 +293,9 @@ const FestivalsAdmin = () => {
             />
 
             <div className="flex justify-end gap-2">
-              <button
-                onClick={() => { setOpen(false); resetForm(); }}
-                className="px-3 py-2 bg-gray-300 rounded"
-              >
-                Cancel
-              </button>
-
-              <button
-                onClick={handleSave}
-                className="px-3 py-2 bg-green-600 text-white rounded"
-              >
-                Save
-              </button>
+              <button onClick={() => { setOpen(false); resetForm(); }} className="px-3 py-2 bg-gray-300 rounded">Cancel</button>
+              <button onClick={handleSave} className="px-3 py-2 bg-green-600 text-white rounded">Save</button>
             </div>
-
           </div>
         </div>
       )}

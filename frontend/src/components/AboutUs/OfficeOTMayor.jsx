@@ -11,8 +11,8 @@ function OfficeOTMayor() {
     const fetchMayorData = async () => {
         try {
             const [currentRes, pastRes] = await Promise.all([
-                axiosInstance.get("/public/current"),
-                axiosInstance.get("/public/past"),
+                axiosInstance.get("/public/mayor/current"),
+                axiosInstance.get("/public/mayor/past"),
             ]);
 
             // FIX: access the .data property from API

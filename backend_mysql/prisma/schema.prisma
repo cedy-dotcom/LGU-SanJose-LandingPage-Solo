@@ -13,72 +13,100 @@ model admin {
   password String
 }
 
-model baranggay {
-  id                String              @id
-  name              String
-  image             Bytes?
-  population        Int?
-  landArea          Float?
-  latitude          Float?
-  longitude         Float?
-  createdAt         DateTime            @default(now())
-  updatedAt         DateTime
-  baranggayofficial baranggayofficial[]
+model homepage {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  photo       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
-model baranggayofficial {
-  id          String                     @id
-  fullname    String
-  position    baranggayofficial_position
-  photo       Bytes?
-  term        String
-  status      baranggayofficial_status
-  startedAt   DateTime?
-  endedAT     DateTime?
-  baranggayId String
-  createdAt   DateTime                   @default(now())
-  updatedAt   DateTime
-  baranggay   baranggay                  @relation(fields: [baranggayId], references: [id], map: "BaranggayOfficial_baranggayId_fkey")
+model barangay {
+  id                String             @id @default(uuid())
+  name              String
+  photo             String?
+  address           String?
+  latitude          Float?
+  longitude         Float?
+  googleMapsLink    String?
+  description       String?
+  population        Int?
+  households        Int?
+  landArea          Float?
+  density           Float?
+  email             String?
+  facebookPage      String?
+  featured          Boolean            @default(false)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  sector            barangay_sector
+  baranggayofficial barangayofficial[]
+}
 
-  @@index([baranggayId], map: "BaranggayOfficial_baranggayId_fkey")
+model barangayofficial {
+  id         String                    @id @default(uuid())
+  fullname   String
+  position   barangayofficial_position
+  photo      String?
+  term       String
+  status     baranggayofficial_status
+  startedAt  DateTime?
+  endedAt    DateTime?
+  createdAt  DateTime                  @default(now())
+  updatedAt  DateTime                  @updatedAt
+  barangayId String
+  barangay   barangay                  @relation(fields: [barangayId], references: [id])
+
+  @@index([barangayId])
 }
 
 model events {
-  id          String             @id
+  id          String             @id @default(uuid())
   title       String
   description String?
-  eventStatus events_eventStatus
+  eventStatus events_eventStatus @default(UPCOMING)
   link        String?
   venue       String
-  image       Bytes?
   date        DateTime
-  createdAt   DateTime
-  updatedAt   DateTime
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  category    events_category?
+  endDate     DateTime?
+  featured    Boolean            @default(false)
+  isArchived  Boolean            @default(false)
+  photo       String?
+  publishAt   DateTime?
+
+  @@index([date])
+  @@index([eventStatus])
+  @@index([featured])
+  @@index([category])
+}
+
+model tourism {
+  id          String       @id @default(uuid())
+  title       String
+  photo       String?
+  synopsis    String
+  description String
+  type        tourism_type
+  featured    Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
 }
 
 model executives {
-  id        String              @id
+  id        String              @id @default(uuid())
   fullname  String
   position  executives_position
-  photo     Bytes?
+  photo     String?
   term      String
   status    executives_status
   startedAt DateTime?
   endedAT   DateTime?
   createdAt DateTime            @default(now())
-  updatedAt DateTime
-}
-
-model legislatives {
-  id        String              @id
-  fullname  String
-  position  String
-  photo     Bytes?
-  status    legislatives_status
-  startedAt DateTime?
-  endedAT   DateTime?
-  createdAt DateTime            @default(now())
-  updatedAt DateTime
+  updatedAt DateTime            @updatedAt
 }
 
 model mayor {
@@ -93,14 +121,24 @@ model mayor {
   updatedAt DateTime     @updatedAt
 }
 
-enum baranggayofficial_position {
-  BARANGGAY_CAPTAIN
-  BARANGGAY_COUNCILOR
+enum barangayofficial_position {
+  CAPTAIN
+  COUNCILOR
+  SECRETARY
+  TREASURER
+  SK_CHAIRMAN
 }
 
-enum executives_position {
-  VICE_MAYOR
-  MUNICIPAL_COUNCILOR
+enum baranggayofficial_status {
+  CURRENT
+  PAST
+}
+
+enum barangay_sector {
+  CENTRAL
+  GULF
+  NORTH
+  RANGAS
 }
 
 enum events_eventStatus {
@@ -110,22 +148,31 @@ enum events_eventStatus {
   CANCELLED
 }
 
-enum legislatives_status {
+enum events_category {
+  FESTIVAL
+  GOVERNMENT
+  BARANGAY
+  SPORTS
+  EDUCATION
+  OTHER
+}
+
+enum tourism_type {
+  TOURIST_SPOT
+  FESTIVAL
+}
+
+enum executives_position {
+  VICE_MAYOR
+  MUNICIPAL_COUNCILOR
+}
+
+enum executives_status {
   CURRENT
   PAST
 }
 
 enum mayor_status {
-  CURRENT
-  PAST
-}
-
-enum baranggayofficial_status {
-  CURRENT
-  PAST
-}
-
-enum executives_status {
   CURRENT
   PAST
 }

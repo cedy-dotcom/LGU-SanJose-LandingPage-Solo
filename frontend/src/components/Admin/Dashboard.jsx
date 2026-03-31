@@ -14,7 +14,7 @@ import { useState, useRef } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useSignout } from "../Hooks/useAuth";
 
-const Dashboard = ({ isOpen, onLinkClick }) => {
+const Dashboard = ({ isOpen }) => {
 
   const navigate = useNavigate();
 const { mutate: logout } = useSignout();
@@ -27,6 +27,7 @@ const { mutate: logout } = useSignout();
   });
 };
 
+  const homepageRef = useRef(null);
   const homeRef = useRef(null);
   const tourismRef = useRef(null);
   const serviceRef = useRef(null);
@@ -79,6 +80,7 @@ const { mutate: logout } = useSignout();
     setState(!state);
   };
 
+  const [homepageOpen, setHomepageOpen] = useState(false);
   const [homeOpen, setHomeOpen] = useState(false);
   const [tourismOpen, setTourismOpen] = useState(false);
   const [serviceOpen, setServiceOpen] = useState(false);
@@ -86,9 +88,6 @@ const { mutate: logout } = useSignout();
 
   const baseLink =
     "group relative w-65 py-2 px-3 flex items-center space-x-2 rounded-md font-medium transition-all duration-300";
-
-  const activeLink =
-    "bg-primary/10 text-primary before:absolute before:left-0 before:top-1 before:bottom-1 before:w-1 before:bg-primary before:rounded-r";
 
   const hoverGlow =
     "hover:bg-primary/10 hover:shadow-[0_0_10px_rgba(59,130,246,0.4)]";
@@ -132,7 +131,7 @@ const { mutate: logout } = useSignout();
 
         <ul className="menu-list mt-6 flex flex-col space-y-4 mb-6 overflow-y-auto max-h-[calc(100vh-140px)] pr-2">
 
-          {/* Homepage */}
+          {/* Homepage 
           <li>
             <NavLink
               to="/Dashboard/Homepage"
@@ -144,6 +143,59 @@ const { mutate: logout } = useSignout();
               <House className="size-5" />
               <span className="grow text-left">Homepage</span>
             </NavLink>
+          </li>
+          */}
+
+          {/* Homepage */}
+          <li>
+
+            <button
+              onClick={() =>
+                toggleDropdown(homepageOpen, setHomepageOpen, homepageRef)
+              }
+              className={`${baseLink} ${hoverGlow}`}
+            >
+              <House className="size-5" />
+              <span className="grow text-left">Homepage</span>
+
+              <ChevronDown
+                size={20}
+                className={`transition-transform duration-300 ${
+                  homepageOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            <ul
+              ref={homepageRef}
+              className="overflow-hidden ml-7 text-sm space-y-2"
+              style={{ height: 0 }}
+            >
+
+              <li>
+                <NavLink
+                  to="/Dashboard/hero"
+                  className={({ isActive }) =>
+                    `${dropdownLink} ${isActive ? activeDropdown : ""}`
+                  }
+                >
+                  Hero Section
+                </NavLink>
+              </li>
+
+              <li>
+                <NavLink
+                  to="/Dashboard/events"
+                  className={({ isActive }) =>
+                    `${dropdownLink} ${isActive ? activeDropdown : ""}`
+                  }
+                >
+                  Events
+                </NavLink>
+              </li>
+
+            </ul>
+
           </li>
 
           {/* Barangay */}
@@ -372,17 +424,6 @@ const { mutate: logout } = useSignout();
                   }
                 >
                   Office of the Mayor
-                </NavLink>
-              </li>
-
-              <li>
-                <NavLink
-                  to="/Dashboard/legistatives"
-                  className={({ isActive }) =>
-                    `${dropdownLink} ${isActive ? activeDropdown : ""}`
-                  }
-                >
-                  Legislatives
                 </NavLink>
               </li>
 

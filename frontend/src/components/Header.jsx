@@ -187,7 +187,6 @@ function Header() {
                   <DropdownMenuSeparator />
                   <DropdownMenuLabel>LEADERSHIP</DropdownMenuLabel>
                   <DropdownMenuItem onClick={() => handleNavigate("/OfficeOfTheMayor")}>Office of the Mayor</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handleNavigate("/Legislatives")}>Legislatives</DropdownMenuItem>
                   <DropdownMenuItem onClick={() => handleNavigate("/Executives")}>Executives</DropdownMenuItem>
                 </DropdownMenuGroup>
               </motion.div>

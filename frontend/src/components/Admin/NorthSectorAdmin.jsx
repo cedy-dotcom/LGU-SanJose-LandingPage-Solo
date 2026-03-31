@@ -1,23 +1,462 @@
-const NorthSectorAdmin = () => {
+import { useState, useEffect } from "react";
+import { NavLink } from "react-router";
+import { axiosInstance } from "../../lib/axios.js";
+import { getImageUrl } from "../../lib/imagehelper.js";
+
+const availableBarangays = [
+  "Bahay",
+  "Boclod",
+  "Camagong",
+  "Palale",
+  "Tominawog"
+];
+
+const CentralSectorAdmin = () => {
+  const [open, setOpen] = useState(false);
+  const [step, setStep] = useState(1);
+
+  const [selectedBarangay, setSelectedBarangay] = useState("");
+  const [selectedBarangayId, setSelectedBarangayId] = useState(null);
+  const [address, setAddress] = useState("");
+  const [description, setDescription] = useState("");
+  const [location, setLocation] = useState("");
+  const [latitude, setLatitude] = useState("");
+  const [longitude, setLongitude] = useState("");
+  const [population, setPopulation] = useState("");
+  const [households, setHouseholds] = useState("");
+  const [landArea, setLandArea] = useState("");
+  const [density, setDensity] = useState("");
+  const [email, setEmail] = useState("");
+  const [facebookPage, setFacebookPage] = useState("");
+
+  const [preview, setPreview] = useState(null);
+  const [fileName, setFileName] = useState("");
+  const [file, setFile] = useState(null);
+  const [dragActive, setDragActive] = useState(false);
+
+  const [data, setData] = useState([]);
+  const [editIndex, setEditIndex] = useState(null);
+
+  const [notification, setNotification] = useState("");
+  const [notificationType, setNotificationType] = useState("success");
+
+  // Fetch NORTH sector barangays on mount
+  useEffect(() => {
+    const fetchBarangays = async () => {
+      try {
+        const { data: response } = await axiosInstance.get("/barangays/north");
+        setData(response.data || []);
+      } catch (err) {
+        console.error("Error fetching barangays:", err);
+        setNotification("Failed to load barangays");
+        setNotificationType("error");
+        setTimeout(() => setNotification(""), 3000);
+      }
+    };
+    fetchBarangays();
+  }, []);
+
+  const isBarangayUsed = (barangayName) => {
+    return data.some(
+      (item) => item.name === barangayName && item.id !== selectedBarangayId
+    );
+  };
+
+  const resetForm = () => {
+    setSelectedBarangay("");
+    setSelectedBarangayId(null);
+    setAddress("");
+    setDescription("");
+    setLocation("");
+    setLatitude("");
+    setLongitude("");
+    setPopulation("");
+    setHouseholds("");
+    setLandArea("");
+    setDensity("");
+    setEmail("");
+    setFacebookPage("");
+    setPreview(null);
+    setFileName("");
+    setFile(null);
+    setStep(1);
+    setEditIndex(null);
+  };
+
+  const handleImageUpload = (file) => {
+    if (!file) return;
+    setFile(file);
+    setFileName(file.name);
+    const reader = new FileReader();
+    reader.onloadend = () => setPreview(reader.result);
+    reader.readAsDataURL(file);
+  };
+
+  const handleFileChange = (e) => handleImageUpload(e.target.files[0]);
+  const handleDragOver = (e) => { e.preventDefault(); setDragActive(true); };
+  const handleDragLeave = () => setDragActive(false);
+  const handleDrop = (e) => { e.preventDefault(); setDragActive(false); handleImageUpload(e.dataTransfer.files[0]); };
+  const removeImage = () => { setPreview(null); setFileName(""); setFile(null); };
+
+  const handleSave = async () => {
+    // Validate required fields
+    if (!selectedBarangay || !address || !description) {
+      alert("Barangay, Address, and Description are required!");
+      return;
+    }
+
+    if (!window.confirm("Are you sure you want to save this?")) return;
+
+    try {
+      const formData = new FormData();
+      formData.append("name", selectedBarangay);
+      formData.append("address", address);
+      formData.append("description", description);
+      formData.append("googleMapsLink", location);
+      formData.append("sector", "NORTH");
+      if (latitude) formData.append("latitude", parseFloat(latitude));
+      if (longitude) formData.append("longitude", parseFloat(longitude));
+      if (population) formData.append("population", parseInt(population));
+      if (households) formData.append("households", parseInt(households));
+      if (landArea) formData.append("landArea", parseFloat(landArea));
+      if (density) formData.append("density", parseFloat(density));
+      if (email) formData.append("email", email);
+      if (facebookPage) formData.append("facebookPage", facebookPage);
+      if (file) formData.append("photo", file);
+
+      if (editIndex !== null) {
+        // Update existing barangay
+        const barangayId = data[editIndex].id;
+        await axiosInstance.patch(`/barangays/update/${barangayId}`, formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+        setNotification("Successfully Updated!");
+      } else {
+        // Add new barangay
+        await axiosInstance.post("/barangays/add", formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+        setNotification("Successfully Added!");
+      }
+
+      setNotificationType("success");
+      resetForm();
+      setOpen(false);
+
+      // Refresh data from backend
+      const { data: response } = await axiosInstance.get("/barangays/north");
+      setData(response.data || []);
+    } catch (error) {
+      console.error("Error saving barangay:", error);
+      setNotification(error.response?.data?.message || "Failed to save!");
+      setNotificationType("error");
+    }
+
+    setTimeout(() => setNotification(""), 3000);
+  };
+
+  const handleEdit = (index) => {
+    const item = data[index];
+    setSelectedBarangay(item.name);
+    setSelectedBarangayId(item.id);
+    setAddress(item.address || "");
+    setDescription(item.description || "");
+    setLocation(item.googleMapsLink || "");
+    setLatitude(item.latitude || "");
+    setLongitude(item.longitude || "");
+    setPopulation(item.population || "");
+    setHouseholds(item.households || "");
+    setLandArea(item.landArea || "");
+    setDensity(item.density || "");
+    setEmail(item.email || "");
+    setFacebookPage(item.facebookPage || "");
+    setPreview(item.photo ? getImageUrl(item.photo) : null);
+    setFile(null);
+    setEditIndex(index);
+    setStep(2);
+    setOpen(true);
+  };
+
+  const handleDelete = async (index) => {
+    if (!window.confirm("Delete this record?")) return;
+
+    try {
+      const barangayId = data[index].id;
+      await axiosInstance.delete(`/barangays/delete/${barangayId}`);
+
+      // Refresh data from backend
+      const { data: response } = await axiosInstance.get("/barangays/north");
+      setData(response.data || []);
+
+      setNotification("Successfully Deleted!");
+      setNotificationType("success");
+    } catch (error) {
+      console.error("Error deleting barangay:", error);
+      setNotification(error.response?.data?.message || "Failed to delete!");
+      setNotificationType("error");
+    }
+
+    setTimeout(() => setNotification(""), 3000);
+  };
+
   return (
-    <div>
+    <div className="p-3 md:p-6 bg-white rounded-xl shadow">
+      {/* Notification */}
+      {notification && (
+        <div
+          className={`fixed top-4 md:top-6 left-1/2 -translate-x-1/2 z-50 px-4 md:px-6 py-3 rounded-lg text-center border shadow-lg transition-all duration-300 mx-2 max-w-xs md:max-w-sm
+            ${
+              notificationType === "success"
+                ? "bg-green-100 text-green-700 border-green-300"
+                : "bg-red-100 text-red-700 border-red-300"
+            }`}
+        >
+          {notification}
+        </div>
+      )}
+      
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 md:gap-0 mb-6">
+        <h1 className="text-xl md:text-2xl font-bold">North Sector</h1>
+        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+          <button
+            onClick={() => { resetForm(); setOpen(true); }}
+            className="bg-blue-800 text-white px-3 md:px-4 py-2 rounded-md hover:bg-primary/80 text-sm md:text-base whitespace-nowrap"
+          >
+            + Add
+          </button>
 
-      {/* Top Header Section */}
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold">North Sector</h1>
-
-        <button className="bg-primary text-white px-4 py-2 rounded-md hover:bg-primary/80 transition">
-          + Add
-        </button>
+          <button
+            className="bg-primary text-white px-3 md:px-4 py-2 rounded-md hover:bg-primary/80 text-sm md:text-base whitespace-nowrap"
+          >
+            <NavLink to="/Dashboard/NorthOfficials">
+            Barangay officials
+            </NavLink>
+          </button>
+        </div>
       </div>
 
-      {/* Content Area */}
-      <div className="bg-base-100 p-6 rounded-lg shadow">
-        <p>This is the Central Sector admin interface.</p>
+      {/* Barangay Table - Responsive */}
+      <div className="overflow-x-auto">
+      <table className="w-full border table-auto">
+        <thead className="bg-gray-100">
+          <tr className="bg-base-200">
+            <th className="p-2 md:p-3 border text-xs md:text-sm">Barangay</th>
+            <th className="p-2 md:p-3 border text-xs md:text-sm hidden sm:table-cell">Image</th>
+            <th className="p-2 md:p-3 border text-xs md:text-sm">Title</th>
+            <th className="p-2 md:p-3 border text-xs md:text-sm hidden lg:table-cell">Description</th>
+            <th className="p-2 md:p-3 border text-xs md:text-sm hidden md:table-cell">Location</th>
+            <th className="p-2 md:p-3 border text-center text-xs md:text-sm">Featured</th>
+            <th className="p-2 md:p-3 border text-center text-xs md:text-sm">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.length === 0 ? (
+            <tr>
+              <td colSpan="7" className="text-center p-4 text-gray-500 text-sm">
+                No data yet
+              </td>
+            </tr>
+          ) : (
+            data.map((item, index) => (
+              <tr key={item.id}>
+                <td className="p-2 md:p-3 border text-xs md:text-sm">{item.name}</td>
+                <td className="p-2 md:p-3 border hidden sm:table-cell">
+                  {item.photo && (
+                    <img src={getImageUrl(item.photo)} alt="uploaded" className="w-12 h-12 md:w-16 md:h-16 object-cover rounded" />
+                  )}
+                </td>
+                <td className="p-2 md:p-3 border text-xs md:text-sm">{item.name}</td>
+                <td className="p-2 md:p-3 border hidden lg:table-cell text-xs md:text-sm">
+                  <ul className="list-disc pl-5">
+                    {item.description && item.description.split("\n").map((line, i) => <li key={i} className="truncate">{line}</li>)}
+                  </ul>
+                </td>
+                <td className="p-2 md:p-3 border hidden md:table-cell text-xs md:text-sm truncate">
+                  {item.googleMapsLink ? item.googleMapsLink : "N/A"}
+                </td>
+                <td className="p-2 md:p-3 border text-center text-xs md:text-sm">
+                  {item.featured ? (
+                    <span className="bg-green-100 text-green-700 px-2 md:px-3 py-1 rounded-full text-xs font-semibold">✓ Featured</span>
+                  ) : (
+                    <span className="bg-gray-100 text-gray-700 px-2 md:px-3 py-1 rounded-full text-xs">Not Featured</span>
+                  )}
+                </td>
+                <td className="p-2 md:p-3 border">
+                  <div className="flex flex-col sm:flex-row justify-center gap-1 sm:gap-2">
+                    <button onClick={() => handleEdit(index)} className="bg-yellow-500 text-white px-2 md:px-3 py-1 rounded text-xs md:text-sm">Edit</button>
+                    <button onClick={() => handleDelete(index)} className="bg-red-500 text-white px-2 md:px-3 py-1 rounded text-xs md:text-sm">Delete</button>
+                  </div>
+                </td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
       </div>
+     
 
+      {/*Barangay Modal */}
+      {open && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-40">
+          <div className="bg-white w-full sm:w-96 max-h-[90vh] overflow-y-auto p-4 md:p-6 rounded-lg shadow">
+            {step === 1 && (
+              <>
+                <h2 className="text-lg md:text-xl font-semibold mb-4">Select Barangay</h2>
+                <select
+                  value={selectedBarangay}
+                  onChange={(e) => setSelectedBarangay(e.target.value)}
+                  className="w-full border p-2 rounded mb-4 text-sm"
+                >
+                  <option value="">Choose Barangay --</option>
+                  {availableBarangays.map((barangay) => {
+                    const used = isBarangayUsed(barangay);
+                    return <option key={barangay} value={barangay} disabled={used}>{barangay} {used ? "(Already Added)" : ""}</option>;
+                  })}
+                </select>
+                <div className="flex flex-col-reverse sm:flex-row justify-end gap-2">
+                  <button onClick={() => { setOpen(false); resetForm(); }} className="px-3 py-2 bg-gray-300 rounded text-sm">Cancel</button>
+                  <button disabled={!selectedBarangay} onClick={() => setStep(2)} className="px-3 py-2 bg-primary text-white rounded text-sm disabled:opacity-50">Next</button>
+                </div>
+              </>
+            )}
+
+            {step === 2 && (
+              <>
+                <h2 className="text-lg md:text-xl font-semibold mb-4">{editIndex !== null ? "Edit Information" : "Add Information"}</h2>
+                <p className="text-xs md:text-sm mb-3">Barangay: <b>{selectedBarangay}</b></p>
+                <p className="text-xs md:text-sm mb-3">Sector: <b>NORTH</b></p>
+
+                {/* Image Uploader */}
+                <div className="mb-4">
+                  <label className="text-xs md:text-sm font-medium block mb-2">Upload Image</label>
+                  <div
+                    onDragOver={handleDragOver}
+                    onDragLeave={handleDragLeave}
+                    onDrop={handleDrop}
+                    className={`border-2 border-dashed rounded-lg p-4 md:p-6 text-center cursor-pointer mb-3 transition 
+                      ${dragActive ? "border-blue-500 bg-blue-50" : "border-gray-300 hover:border-blue-400"}`}
+                  >
+                    {!preview ? (
+                      <>
+                        <p className="text-gray-500 mb-2 text-xs md:text-sm">Drag & Drop image here</p>
+                        <p className="text-xs text-gray-400 mb-3">or click to upload</p>
+                        <label className="bg-blue-600 text-white px-3 md:px-4 py-2 rounded cursor-pointer hover:bg-blue-500 transition text-xs md:text-sm inline-block">
+                          Choose Image
+                          <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
+                        </label>
+                      </>
+                    ) : (
+                      <div className="relative group">
+                        <img src={preview} alt="preview" className="w-full h-32 md:h-44 object-cover rounded-lg" />
+                        <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2 md:gap-3 rounded-lg">
+                          <label className="bg-white text-black px-2 md:px-3 py-1 rounded cursor-pointer text-xs md:text-sm">
+                            Replace
+                            <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
+                          </label>
+                          <button onClick={removeImage} className="bg-red-500 text-white px-2 md:px-3 py-1 rounded text-xs md:text-sm">Remove</button>
+                        </div>
+                        {fileName && <p className="text-xs text-gray-500 mt-2 truncate">{fileName}</p>}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <input type="text" placeholder="Address (Required)" value={address} onChange={(e) => setAddress(e.target.value)} className="w-full border p-2 rounded mb-3 text-sm" />
+
+                <input
+                  type="text"
+                  placeholder="Location (Google Maps link or coordinates)"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  className="w-full border p-2 rounded mb-3 text-sm"
+                />
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                  <input
+                    type="number"
+                    placeholder="Latitude"
+                    value={latitude}
+                    onChange={(e) => setLatitude(e.target.value)}
+                    className="w-full border p-2 rounded text-sm"
+                    step="any"
+                  />
+                  <input
+                    type="number"
+                    placeholder="Longitude"
+                    value={longitude}
+                    onChange={(e) => setLongitude(e.target.value)}
+                    className="w-full border p-2 rounded text-sm"
+                    step="any"
+                  />
+                </div>
+
+                <input
+                  type="email"
+                  placeholder="Email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full border p-2 rounded mb-3 text-sm"
+                />
+
+                <input
+                  type="text"
+                  placeholder="Facebook Page"
+                  value={facebookPage}
+                  onChange={(e) => setFacebookPage(e.target.value)}
+                  className="w-full border p-2 rounded mb-3 text-sm"
+                />
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                  <input
+                    type="number"
+                    placeholder="Population"
+                    value={population}
+                    onChange={(e) => setPopulation(e.target.value)}
+                    className="w-full border p-2 rounded text-sm"
+                  />
+                  <input
+                    type="number"
+                    placeholder="Households"
+                    value={households}
+                    onChange={(e) => setHouseholds(e.target.value)}
+                    className="w-full border p-2 rounded text-sm"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                  <input
+                    type="number"
+                    placeholder="Land Area (sq km)"
+                    value={landArea}
+                    onChange={(e) => setLandArea(e.target.value)}
+                    className="w-full border p-2 rounded text-sm"
+                    step="any"
+                  />
+                  <input
+                    type="number"
+                    placeholder="Density (per sq km)"
+                    value={density}
+                    onChange={(e) => setDensity(e.target.value)}
+                    className="w-full border p-2 rounded text-sm"
+                    step="any"
+                  />
+                </div>
+
+                <p className="text-xs md:text-sm text-gray-500 mb-1">Enter each bullet on a new line</p>
+                <textarea placeholder="Description bullets" value={description} onChange={(e) => setDescription(e.target.value)} className="w-full border p-2 rounded mb-4 h-24 md:h-28 text-sm" />
+
+                <div className="flex flex-col-reverse sm:flex-row justify-between gap-2">
+                  {editIndex === null && <button onClick={() => setStep(1)} className="px-3 py-2 bg-gray-300 rounded text-sm">Back</button>}
+                  {editIndex !== null && <button onClick={() => { setOpen(false); resetForm(); }} className="px-3 py-2 bg-gray-300 rounded text-sm">Cancel</button>}
+                  <button onClick={handleSave} className="px-3 py-2 bg-green-600 text-white rounded text-sm">Save</button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}   
     </div>
   );
 };
 
-export default NorthSectorAdmin;
+export default CentralSectorAdmin;
