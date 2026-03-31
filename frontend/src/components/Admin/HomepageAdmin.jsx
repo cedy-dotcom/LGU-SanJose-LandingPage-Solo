@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { NavLink } from "react-router";
+import { axiosInstance } from "../../lib/axios.js";
+import { getImageUrl } from "../../lib/imagehelper.js";
 
 const HomepageAdmin = () => {
   const [open, setOpen] = useState(false);
@@ -7,24 +9,47 @@ const HomepageAdmin = () => {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
 
+  const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
   const [dragActive, setDragActive] = useState(false);
 
   const [data, setData] = useState([]);
-  const [editIndex, setEditIndex] = useState(null);
+  const [editId, setEditId] = useState(null);
 
   const [notification, setNotification] = useState("");
   const [notificationType, setNotificationType] = useState("success");
+  const [loading, setLoading] = useState(true);
+
+  // Fetch Homepage Data
+  const fetchHomepage = async () => {
+    try {
+      const res = await axiosInstance.get("/homepage");
+      setData(res.data.data);
+      setLoading(false);
+    } catch (error) {
+      console.error("Error fetching homepage:", error);
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchHomepage();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+  }, []);
 
   const resetForm = () => {
     setTitle("");
     setDescription("");
+    setFile(null);
     setPreview(null);
-    setEditIndex(null);
+    setEditId(null);
   };
 
+  // Image handling
   const handleImageUpload = (file) => {
     if (!file) return;
+    setFile(file);
+
     const reader = new FileReader();
     reader.onloadend = () => setPreview(reader.result);
     reader.readAsDataURL(file);
@@ -38,48 +63,75 @@ const HomepageAdmin = () => {
     setDragActive(false);
     handleImageUpload(e.dataTransfer.files[0]);
   };
-  const removeImage = () => setPreview(null);
+  const removeImage = () => {
+    setPreview(null);
+    setFile(null);
+  };
 
-  const handleSave = () => {
-    if (!window.confirm("Are you sure you want to save this?")) return;
-
-    const newEntry = {
-      title,
-      description,
-      image: preview,
-    };
-
-    if (editIndex !== null) {
-      const updated = [...data];
-      updated[editIndex] = newEntry;
-      setData(updated);
-      setNotification("Successfully Updated!");
-    } else {
-      setData([...data, newEntry]);
-      setNotification("Successfully Added!");
+  // Save (Add or Edit)
+  const handleSave = async () => {
+    if (!title || !description) {
+      alert("Title and Description are required!");
+      return;
     }
 
-    setNotificationType("success");
-    resetForm();
-    setOpen(false);
+    if (!window.confirm("Are you sure you want to save this?")) return;
+
+    try {
+      const formData = new FormData();
+      formData.append("title", title);
+      formData.append("description", description);
+      if (file) formData.append("photo", file);
+
+      if (editId) {
+        await axiosInstance.patch(`/homepage/update/${editId}`, formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+        setNotification("Successfully Updated!");
+      } else {
+        await axiosInstance.post("/homepage/add", formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+        setNotification("Successfully Added!");
+      }
+
+      setNotificationType("success");
+      resetForm();
+      setOpen(false);
+      fetchHomepage();
+    } catch (error) {
+      console.error(error);
+      setNotification("Failed to save!");
+      setNotificationType("error");
+    }
+
     setTimeout(() => setNotification(""), 3000);
   };
 
-  const handleEdit = (index) => {
-    const item = data[index];
+  // Edit
+  const handleEdit = (item) => {
     setTitle(item.title);
     setDescription(item.description);
-    setPreview(item.image);
-    setEditIndex(index);
+    setPreview(getImageUrl(item.photo));
+    setEditId(item.id);
     setOpen(true);
   };
 
-  const handleDelete = (index) => {
-    if (!window.confirm("Delete this record?")) return;
+  // Delete
+  const handleDelete = async (id) => {
+    if (!window.confirm("Delete this homepage item?")) return;
 
-    setData((prev) => prev.filter((_, i) => i !== index));
-    setNotification("Successfully Deleted!");
-    setNotificationType("error");
+    try {
+      await axiosInstance.delete(`/homepage/delete/${id}`);
+      setNotification("Successfully Deleted!");
+      setNotificationType("error");
+      fetchHomepage();
+    } catch (error) {
+      console.error(error);
+      setNotification("Failed to delete!");
+      setNotificationType("error");
+    }
+
     setTimeout(() => setNotification(""), 3000);
   };
 
@@ -109,14 +161,6 @@ const HomepageAdmin = () => {
           >
             + Add
           </button>
-
-          <button
-            className="bg-primary text-white px-4 py-2 rounded-md hover:bg-primary/80"
-          >
-            <NavLink to="/Dashboard/events">
-            Events
-            </NavLink>
-          </button>
         </div>
       </div>
 
@@ -133,20 +177,26 @@ const HomepageAdmin = () => {
           </thead>
 
           <tbody>
-            {data.length === 0 ? (
+            {loading ? (
+              <tr>
+                <td colSpan="4" className="text-center p-4 text-gray-500">
+                  Loading...
+                </td>
+              </tr>
+            ) : data.length === 0 ? (
               <tr>
                 <td colSpan="4" className="text-center p-4 text-gray-500">
                   No data yet
                 </td>
               </tr>
             ) : (
-              data.map((item, index) => (
-                <tr key={index}>
-                 <td className="p-3 border text-center">
-                    {item.image && (
+              data.map((item) => (
+                <tr key={item.id}>
+                  <td className="p-3 border text-center">
+                    {item.photo && (
                       <img
-                        src={item.image}
-                        alt="uploaded"
+                        src={getImageUrl(item.photo)}
+                        alt="homepage"
                         className="w-16 h-16 object-cover rounded mx-auto"
                       />
                     )}
@@ -158,14 +208,14 @@ const HomepageAdmin = () => {
                   <td className="p-3 border">
                     <div className="flex justify-center gap-2">
                       <button
-                        onClick={() => handleEdit(index)}
+                        onClick={() => handleEdit(item)}
                         className="bg-yellow-500 text-white px-3 py-1 rounded"
                       >
                         Edit
                       </button>
 
                       <button
-                        onClick={() => handleDelete(index)}
+                        onClick={() => handleDelete(item.id)}
                         className="bg-red-500 text-white px-3 py-1 rounded"
                       >
                         Delete
@@ -185,7 +235,7 @@ const HomepageAdmin = () => {
           <div className="bg-white w-96 p-6 rounded-lg shadow">
 
             <h2 className="text-lg font-semibold mb-4">
-              {editIndex !== null ? "Edit Item" : "Add Item"}
+              {editId ? "Edit Item" : "Add Item"}
             </h2>
 
             {/* Image Upload */}

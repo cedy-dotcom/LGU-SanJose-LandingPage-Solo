@@ -8,7 +8,6 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import History from "./components/AboutUs/History";
 import OfficeOTMayor from "./components/AboutUs/OfficeOTMayor";
-import Legislatives from "./components/AboutUs/Legislatives";
 import Executives from "./components/AboutUs/Executives";
 import Services from "./components/Services/Services";
 import OnlineServices from "./components/Services/OnlineServices";
@@ -27,10 +26,15 @@ import FestivalsAdmin from "./components/Admin/FestivalsAdmin";
 import TouristSpotsAdmin from "./components/Admin/TouristSpotsAdmin";
 import MayorAdmin from "./components/Admin/MayorAdmin";
 import ExecutivesAdmin from "./components/Admin/Executives";
-import LegistativesAdmin from "./components/Admin/Legistatives";
 import EventsAdmin from "./components/Admin/EventsAdmin";
-import BrgyOfficials from "./components/Sector/BrgyOfficials";
+import CentralPublicOfficials from "./components/Sector/CentralOfficials";
+import GulfPublicOfficials from "./components/Sector/GulfOfficials";
+import NorthPublicOfficials from "./components/Sector/NorthOfficials";
+import RangasPublicOfficials from "./components/Sector/RangasOfficials";
 import CentralOfficials from "./components/Admin/CentralOfficials";
+import GulfOfficials from "./components/Admin/GulfOfficials";
+import NorthOfficials from "./components/Admin/NorthOfficials";
+import RangasOfficials from "./components/Admin/RangasOfficials";
 import PublicRoute from "./components/routes/publicRoutes";
 import ProtectedRoute from "./components/routes/ProtectedRoute";
 
@@ -49,7 +53,7 @@ function App() {
 
         {/* ADMIN DASHBOARD WITH NESTED ROUTES */}
         <Route path="/Dashboard" element={<ProtectedRoute><AdminLayout /></ProtectedRoute>}>
-          <Route path="homepage" element={<HomepageAdmin />} />
+          <Route path="hero" element={<HomepageAdmin />} />
           <Route path="events" element={<EventsAdmin />} />
           <Route path="central-sector" element={<CentralSectorAdmin />} />
           <Route path="gulf-sector" element={<GulfSectorAdmin />} />
@@ -59,9 +63,11 @@ function App() {
           <Route path="TouristSpots" element={<TouristSpotsAdmin />} />
           <Route path="mayor" element={<MayorAdmin />} />
           <Route path="executives" element={<ExecutivesAdmin />} />
-          <Route path="legistatives" element={<LegistativesAdmin />} />
+          
           <Route path="CentralOfficials" element={<CentralOfficials />} />
-
+          <Route path="GulfOfficials" element={<GulfOfficials />} />
+          <Route path="NorthOfficials" element={<NorthOfficials />} />
+          <Route path="RangasOfficials" element={<RangasOfficials />} />
         </Route>
 
 
@@ -79,7 +85,6 @@ function App() {
                 <Route path="/NorthSector" element={<NorthSector />} />
                 <Route path="/History" element={<History />} />
                 <Route path="/OfficeOfTheMayor" element={<OfficeOTMayor />} />
-                <Route path="/Legislatives" element={<Legislatives />} />
                 <Route path="/Executives" element={<Executives />} />
                 <Route path="/Services" element={<Services />} />
                 <Route path="/TouristSpots" element={<TouristSpots />} />
@@ -88,7 +93,10 @@ function App() {
                 <Route path="/SocialServices" element={<SocialServices />} />
                 <Route path="/CivilRegistryServices" element={<CivilRegistryServices />} />
 
-                <Route path="/BrgyOfficials" element={<BrgyOfficials />} />
+                <Route path="/CentralSector/CentralOfficials/:barangayId" element={<CentralPublicOfficials/>} />
+                <Route path="/GulfSector/GulfOfficials/:barangayId" element={<GulfPublicOfficials/>} />
+                <Route path="/NorthSector/NorthOfficials/:barangayId" element={<NorthPublicOfficials/>} />
+                <Route path="/RangasSector/RangasOfficials/:barangayId" element={<RangasPublicOfficials/>} />
               </Routes>
               <Footer />
             </>

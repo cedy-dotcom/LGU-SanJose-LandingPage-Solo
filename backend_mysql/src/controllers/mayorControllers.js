@@ -120,7 +120,7 @@ const deleteMayors = async (req, res) => {
 
     if (!mayor) return res.status(404).json({ message: "Mayor not found" });
 
-    // 🖼️ delete photo from uploads if it exists
+    // delete photo from uploads if it exists
     if (mayor.photo) {
       const photoPath = path.join(process.cwd(), "src", mayor.photo);
       try {
@@ -135,7 +135,7 @@ const deleteMayors = async (req, res) => {
       }
     }
 
-    // 🗑️ delete the database record
+    // delete the database record
     await prisma.mayor.delete({
       where: { id },
     });
@@ -164,21 +164,22 @@ const updateMayors = async (req, res) => {
       return res.status(404).json({ message: "Mayor not found" });
     }
 
-    // ✅ remove id from body
+    // remove id from body
     const { id: _, ...safeData } = req.body;
 
   let updateData = { ...safeData };
 
   if (updateData.startedAt) {
-    updateData.startedAt = new Date(updateData.startedAt); // ✅ convert to Date
-  }
+    updateData.startedAt = new Date(updateData.startedAt); // convert to Date
+  };
+
   if (req.file) {
     const newPhoto = `/uploads/${req.file.filename}`;
   
 
     updateData.photo = newPhoto;
 
-    // ✅ delete old photo if it exists
+    // delete old photo if it exists
     if (existingMayor?.photo) {
       const oldPath = path.join(
         process.cwd(),

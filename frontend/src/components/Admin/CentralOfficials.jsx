@@ -1,124 +1,246 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { NavLink } from "react-router-dom";
 import { CircleChevronLeft } from "lucide-react";
+import { axiosInstance } from "../../lib/axios.js";
+import { getImageUrl } from "../../lib/imagehelper.js";
 
-const barangays = [
-  "Danlog",
-  "Del Carmen",
-  "San Antonio",
-  "San Juan",
-  "San Vicente",
-  "Santa Cruz",
-  "Soledad",
+const positionOptions = [
+  { label: "Barangay Captain", value: "CAPTAIN" },
+  { label: "Barangay Councilor", value: "COUNCILOR" },
+  { label: "Barangay Secretary", value: "SECRETARY" },
+  { label: "Barangay Treasurer", value: "TREASURER" },
+  { label: "SK Chairperson", value: "SK_CHAIRMAN" },
 ];
 
-const positionLimits = {
-  "Punong Barangay": 1,
-  "Sangguniang Barangay Member": 7,
-  "SK Chairperson": 1,
-  "Barangay Secretary": 1,
-};
+const CentralOfficials = () => {
+  const [barangays, setBarangays] = useState([]);
+  const [selectedBarangayId, setSelectedBarangayId] = useState("");
+  const [selectedBarangayName, setSelectedBarangayName] = useState("");
 
-const CentalOfficials = () => {
-  const [selectedBarangay, setSelectedBarangay] = useState(barangays[0]);
-  const [officials, setOfficials] = useState(
-    barangays.reduce((acc, brgy) => {
-      acc[brgy] = [];
-      return acc;
-    }, {})
-  );
+  // Officials by status
+  const [currentOfficials, setCurrentOfficials] = useState([]);
+  const [pastOfficials, setPastOfficials] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const [formOpen, setFormOpen] = useState(false);
-  const [editingIndex, setEditingIndex] = useState(null);
-  const [dragIndex, setDragIndex] = useState(null);
-  const [form, setForm] = useState({ name: "", position: "", image: null });
+  // Modal state
+  const [open, setOpen] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [form, setForm] = useState({
+    fullname: "",
+    position: "CAPTAIN",
+    term: "",
+    status: "CURRENT",
+    photo: null,
+  });
+  const [preview, setPreview] = useState(null);
+
+  // Notification
   const [notification, setNotification] = useState("");
-  const [notificationType, setNotificationType] = useState("success"); // success or danger
+  const [notificationType, setNotificationType] = useState("success");
 
-  const currentOfficials = officials[selectedBarangay];
-
-  const positionOrder = {
-    "Punong Barangay": 1,
-    "Sangguniang Barangay Member": 2,
-    "SK Chairperson": 3,
-    "Barangay Secretary": 4,
-  };
-
-  const sortedOfficials = [...currentOfficials].sort(
-    (a, b) => positionOrder[a.position] - positionOrder[b.position]
-  );
-
-  const punong = sortedOfficials.filter((o) => o.position === "Punong Barangay");
-  const kagawads = sortedOfficials.filter((o) => o.position === "Sangguniang Barangay Member");
-  const sk = sortedOfficials.filter((o) => o.position === "SK Chairperson");
-  const secretary = sortedOfficials.filter((o) => o.position === "Barangay Secretary");
-
-  const handleImage = (e) => {
-    const file = e.target.files[0];
-    const preview = URL.createObjectURL(file);
-    setForm({ ...form, image: preview });
-  };
-
-  // SHOW TEMPORARY NOTIFICATION
-  const showNotification = (msg, type = "success") => {
+  const showNotif = (msg, type = "success") => {
     setNotification(msg);
     setNotificationType(type);
     setTimeout(() => setNotification(""), 3000);
   };
 
-  const handleSave = () => {
-    if (!form.name || !form.position || !form.image) {
-      alert("All fields are required!");
+  // Fetch CENTRAL sector barangays
+  useEffect(() => {
+    const fetchBarangays = async () => {
+      try {
+        const { data: response } = await axiosInstance.get("/barangays/central");
+        setBarangays(response.data || []);
+        if (response.data && response.data.length > 0) {
+          setSelectedBarangayId(response.data[0].id);
+          setSelectedBarangayName(response.data[0].name);
+        }
+      } catch (err) {
+        console.error("Error fetching barangays:", err);
+      }
+    };
+    fetchBarangays();
+  }, []);
+
+  // Fetch officials for selected barangay
+  useEffect(() => {
+    if (!selectedBarangayId) return;
+    
+    const fetchOfficials = async () => {
+      setLoading(true);
+      try {
+        const { data } = await axiosInstance.get(`/barangays/officials/${selectedBarangayId}`);
+        const officials = data.data || [];
+        setCurrentOfficials(officials.filter((o) => o.status === "CURRENT"));
+        setPastOfficials(officials.filter((o) => o.status === "PAST"));
+      } catch (err) {
+        console.error("Error fetching officials:", err);
+        setCurrentOfficials([]);
+        setPastOfficials([]);
+      }
+      setLoading(false);
+    };
+    fetchOfficials();
+  }, [selectedBarangayId]);
+
+  // Handle barangay selection
+  const handleBarangayChange = (e) => {
+    const barangayId = e.target.value;
+    const barangay = barangays.find((b) => b.id === barangayId);
+    setSelectedBarangayId(barangayId);
+    setSelectedBarangayName(barangay?.name || "");
+  };
+
+  // Image upload handler
+  const handleImageUpload = (file) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setPreview(reader.result);
+      setForm((prev) => ({ ...prev, photo: file }));
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const removeImage = () => {
+    setPreview(null);
+    setForm((prev) => ({ ...prev, photo: null }));
+  };
+
+  // Reset form
+  const resetForm = () => {
+    setForm({ fullname: "", position: "CAPTAIN", term: "", status: "CURRENT", photo: null });
+    setPreview(null);
+    setEditingId(null);
+  };
+
+  // Handle submit
+  const handleSubmit = async () => {
+    if (!form.fullname || !form.position || !form.term) {
+      alert("Name, Position, and Term are required!");
       return;
     }
 
-    const count = currentOfficials.filter((o) => o.position === form.position).length;
-
-    if (editingIndex === null && count >= positionLimits[form.position]) {
-      alert(`Only ${positionLimits[form.position]} allowed`);
+    if (!selectedBarangayId) {
+      alert("Please select a barangay!");
       return;
     }
 
-    let updated = [...currentOfficials];
-    let message = "";
-    if (editingIndex !== null) {
-      updated[editingIndex] = form;
-      message = "Successfully updated!";
-    } else {
-      updated.push(form);
-      message = "Successfully added!";
+    try {
+      const formData = new FormData();
+      formData.append("fullname", form.fullname);
+      formData.append("position", form.position);
+      formData.append("term", form.term);
+      formData.append("status", form.status);
+      formData.append("barangayId", selectedBarangayId);
+      if (form.photo) formData.append("photo", form.photo);
+
+      if (editingId) {
+        await axiosInstance.patch(`/barangays/officials/update/${editingId}`, formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+        showNotif("Official updated successfully!", "success");
+      } else {
+        await axiosInstance.post("/barangays/officials/add", formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+        showNotif("Official added successfully!", "success");
+      }
+
+      // Refresh officials
+      const { data } = await axiosInstance.get(`/barangays/officials/${selectedBarangayId}`);
+      const officials = data.data || [];
+      setCurrentOfficials(officials.filter((o) => o.status === "CURRENT"));
+      setPastOfficials(officials.filter((o) => o.status === "PAST"));
+
+      resetForm();
+      setOpen(false);
+    } catch (err) {
+      console.error("Error saving official:", err);
+      showNotif(err.response?.data?.message || "Failed to save official", "error");
     }
-
-    setOfficials({ ...officials, [selectedBarangay]: updated });
-    setForm({ name: "", position: "", image: null });
-    setEditingIndex(null);
-    setFormOpen(false);
-
-    showNotification(message, "success");
   };
 
-  const handleDelete = (index) => {
-    if (!confirm("Are you sure you want to delete this?")) return;
+  // Handle delete
+  const handleDelete = async (id) => {
+    if (!confirm("Are you sure you want to delete this official?")) return;
 
-    const updated = currentOfficials.filter((_, i) => i !== index);
-    setOfficials({ ...officials, [selectedBarangay]: updated });
+    try {
+      await axiosInstance.delete(`/barangays/officials/delete/${id}`);
+      showNotif("Official deleted successfully!", "success");
 
-    showNotification("Successfully deleted!", "danger");
+      // Refresh officials
+      const { data } = await axiosInstance.get(`/barangays/officials/${selectedBarangayId}`);
+      const officials = data.data || [];
+      setCurrentOfficials(officials.filter((o) => o.status === "CURRENT"));
+      setPastOfficials(officials.filter((o) => o.status === "PAST"));
+    } catch (err) {
+      console.error("Error deleting official:", err);
+      showNotif("Failed to delete official", "error");
+    }
   };
 
-  const handleEdit = (index) => {
-    setForm(currentOfficials[index]);
-    setEditingIndex(index);
-    setFormOpen(true);
+  // Handle edit
+  const handleEdit = (official) => {
+    setForm({
+      fullname: official.fullname,
+      position: official.position,
+      term: official.term,
+      status: official.status,
+      photo: null,
+    });
+    if (official.photo) {
+      setPreview(getImageUrl(official.photo));
+    }
+    setEditingId(official.id);
+    setOpen(true);
   };
 
-  const handleDrop = (dropIndex) => {
-    const kagawadList = [...kagawads];
-    const dragged = kagawadList[dragIndex];
-    kagawadList.splice(dragIndex, 1);
-    kagawadList.splice(dropIndex, 0, dragged);
-    const others = currentOfficials.filter((o) => o.position !== "Sangguniang Barangay Member");
-    setOfficials({ ...officials, [selectedBarangay]: [...others, ...kagawadList] });
+  // UI Components
+  const OfficialCard = ({ official }) => (
+    <div className="flex items-center justify-between p-3 border rounded-md bg-gray-50 hover:shadow-md transition">
+      <div className="flex items-center gap-3">
+        {official.photo && (
+          <img
+            src={getImageUrl(official.photo)}
+            alt={official.fullname}
+            className="w-12 h-12 rounded-full object-cover"
+          />
+        )}
+        <div>
+          <p className="font-semibold text-sm">{official.fullname}</p>
+          <p className="text-xs text-gray-600">{official.position.replace("_", " ")} • {official.term}</p>
+        </div>
+      </div>
+      <div className="flex gap-2">
+        <button
+          onClick={() => handleEdit(official)}
+          className="bg-yellow-500 text-white px-3 py-1 rounded text-xs hover:bg-yellow-600"
+        >
+          Edit
+        </button>
+        <button
+          onClick={() => handleDelete(official.id)}
+          className="bg-red-500 text-white px-3 py-1 rounded text-xs hover:bg-red-600"
+        >
+          Delete
+        </button>
+      </div>
+    </div>
+  );
+
+  const Collapsible = ({ title, children }) => {
+    const [openCollapse, setOpenCollapse] = useState(false);
+    return (
+      <div className="border rounded-md">
+        <button
+          onClick={() => setOpenCollapse(!openCollapse)}
+          className="w-full p-3 bg-gray-100 text-left font-semibold flex justify-between items-center hover:bg-gray-200"
+        >
+          {title} <span className="text-2xl">{openCollapse ? "−" : "+"}</span>
+        </button>
+        {openCollapse && <div className="p-4 space-y-3">{children}</div>}
+      </div>
+    );
   };
 
   return (
@@ -147,213 +269,165 @@ const CentalOfficials = () => {
         </div>
 
         <button
-          onClick={() => setFormOpen(true)}
-          className="bg-blue-800 text-white px-4 py-2 rounded-md hover:bg-primary/80"
+          onClick={() => {
+            resetForm();
+            setOpen(true);
+          }}
+          className="bg-blue-800 text-white px-4 py-2 rounded-md hover:bg-blue-900"
+          disabled={!selectedBarangayId}
         >
-          + Add
+          + Add Official
         </button>
       </div>
 
       {/* BARANGAY SELECT */}
-      <div className="mb-6">
-        <select
-          value={selectedBarangay}
-          onChange={(e) => setSelectedBarangay(e.target.value)}
-          className="border p-2 rounded"
-        >
-          {barangays.map((brgy) => (
-            <option key={brgy}>{brgy}</option>
-          ))}
-        </select>
-      </div>
+      {barangays.length === 0 ? (
+        <div className="p-8 text-center text-gray-500">
+          <p>No barangays found. Please add barangays first in Central Sector.</p>
+        </div>
+      ) : (
+        <>
+          <div className="mb-6">
+            <label className="block text-sm font-semibold mb-2">Select Barangay</label>
+            <select
+              value={selectedBarangayId}
+              onChange={handleBarangayChange}
+              className="w-full border p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              {barangays.map((brgy) => (
+                <option key={brgy.id} value={brgy.id}>
+                  {brgy.name}
+                </option>
+              ))}
+            </select>
+          </div>
 
-      {/* TABLE */}
-      <div className="overflow-x-auto">
-        <table className="w-full border text-center text-sm">
-          <thead className="bg-gray-100">
-            <tr>
-              <th className="p-3">Photo</th>
-              <th>Name</th>
-              <th>Action</th>
-            </tr>
-          </thead>
+          {/* CURRENT OFFICIALS */}
+          {!loading && (
+            <div className="space-y-6">
+              <div>
+                <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                  <span className="px-3 py-1 rounded-full text-white text-sm bg-green-600">Current</span>
+                  Officials
+                </h3>
+                {currentOfficials.length === 0 ? (
+                  <p className="text-gray-500 text-sm">No current officials yet</p>
+                ) : (
+                  <div className="space-y-3">
+                    {currentOfficials.map((official) => (
+                      <OfficialCard key={official.id} official={official} />
+                    ))}
+                  </div>
+                )}
+              </div>
 
-          <tbody>
-            {/* PUNONG */}
-            <tr className="bg-gray-50 font-semibold">
-              <td colSpan="3" className="p-3 text-left">
-                Punong Barangay
-              </td>
-            </tr>
-            {punong.map((official, index) => (
-              <tr key={index} className="border-t text-center">
-                <td className="p-2">
-                  <img
-                    src={official.image}
-                    className="w-12 h-12 rounded-full mx-auto object-cover"
-                  />
-                </td>
-                <td className="align-middle">{official.name}</td>
-                <td className="space-x-2">
-                  <button
-                    onClick={() => handleEdit(index)}
-                    className="bg-yellow-500 text-white px-2 py-1 rounded text-xs"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    onClick={() => handleDelete(index)}
-                    className="bg-red-500 text-white px-2 py-1 rounded text-xs"
-                  >
-                    Delete
-                  </button>
-                </td>
-              </tr>
-            ))}
+              {/* PAST OFFICIALS */}
+              {pastOfficials.length > 0 && (
+                <Collapsible title="Past Officials">
+                  <div className="space-y-3">
+                    {pastOfficials.map((official) => (
+                      <OfficialCard key={official.id} official={official} />
+                    ))}
+                  </div>
+                </Collapsible>
+              )}
+            </div>
+          )}
 
-            {/* KAGAWADS */}
-            <tr className="bg-gray-50 font-semibold">
-              <td colSpan="3" className="p-3 text-left">
-                Sangguniang Barangay Members
-              </td>
-            </tr>
-            {kagawads.map((official, index) => (
-              <tr
-                key={index}
-                draggable
-                onDragStart={() => setDragIndex(index)}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={() => handleDrop(index)}
-                className="border-t hover:bg-gray-50 cursor-move text-center"
-              >
-                <td className="p-2">
-                  <img
-                    src={official.image}
-                    className="w-12 h-12 rounded-full mx-auto object-cover"
-                  />
-                </td>
-                <td className="align-middle">{official.name}</td>
-                <td className="space-x-2">
-                  <button
-                    onClick={() => handleEdit(index)}
-                    className="bg-yellow-500 text-white px-2 py-1 rounded text-xs"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    onClick={() => handleDelete(index)}
-                    className="bg-red-500 text-white px-2 py-1 rounded text-xs"
-                  >
-                    Delete
-                  </button>
-                </td>
-              </tr>
-            ))}
-
-            {/* SK */}
-            <tr className="bg-gray-50 font-semibold">
-              <td colSpan="3" className="p-3 text-left">
-                SK Chairperson
-              </td>
-            </tr>
-            {sk.map((official, index) => (
-              <tr key={index} className="border-t text-center">
-                <td className="p-2">
-                  <img
-                    src={official.image}
-                    className="w-12 h-12 rounded-full mx-auto object-cover"
-                  />
-                </td>
-                <td className="align-middle">{official.name}</td>
-                <td className="space-x-2">
-                  <button
-                    onClick={() => handleEdit(index)}
-                    className="bg-yellow-500 text-white px-2 py-1 rounded text-xs"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    onClick={() => handleDelete(index)}
-                    className="bg-red-500 text-white px-2 py-1 rounded text-xs"
-                  >
-                    Delete
-                  </button>
-                </td>
-              </tr>
-            ))}
-
-            {/* SECRETARY */}
-            <tr className="bg-gray-50 font-semibold">
-              <td colSpan="3" className="p-3 text-left">
-                Barangay Secretary
-              </td>
-            </tr>
-            {secretary.map((official, index) => (
-              <tr key={index} className="border-t text-center">
-                <td className="p-2">
-                  <img
-                    src={official.image}
-                    className="w-12 h-12 rounded-full mx-auto object-cover"
-                  />
-                </td>
-                <td className="align-middle">{official.name}</td>
-                <td className="space-x-2">
-                  <button
-                    onClick={() => handleEdit(index)}
-                    className="bg-yellow-500 text-white px-2 py-1 rounded text-xs"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    onClick={() => handleDelete(index)}
-                    className="bg-red-500 text-white px-2 py-1 rounded text-xs"
-                  >
-                    Delete
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+          {loading && <p className="text-gray-500">Loading officials...</p>}
+        </>
+      )}
 
       {/* MODAL FORM */}
-      {formOpen && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center">
-          <div className="bg-white p-6 rounded-lg w-96">
-            <h2 className="text-lg font-semibold mb-4">
-              {editingIndex !== null ? "Edit Official" : "Add Official"}
+      {open && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white w-full max-w-md p-6 rounded-xl shadow-lg space-y-4">
+            <h2 className="text-xl font-semibold">
+              {editingId ? `Edit ${form.position.replace("_", " ")}` : "Add Official"}
             </h2>
+
+            {/* BARANGAY INFO */}
+            <div className="p-3 bg-blue-50 rounded-md border border-blue-200">
+              <p className="text-sm text-gray-600">Selected Barangay:</p>
+              <p className="font-semibold text-lg">{selectedBarangayName}</p>
+            </div>
+
+            {/* IMAGE UPLOAD */}
+            <div className="border border-gray-300 p-3 rounded-md text-center">
+              {!preview ? (
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => handleImageUpload(e.target.files?.[0])}
+                  className="w-full text-sm"
+                />
+              ) : (
+                <>
+                  <img src={preview} className="h-40 mx-auto mb-2 rounded-md object-cover" />
+                  <button
+                    onClick={removeImage}
+                    className="bg-red-500 text-white px-3 py-1 rounded text-xs hover:bg-red-600"
+                  >
+                    Remove Photo
+                  </button>
+                </>
+              )}
+            </div>
+
+            {/* FORM FIELDS */}
             <input
               type="text"
-              placeholder="Name"
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="w-full border p-2 mb-3 rounded"
+              placeholder="Full Name"
+              value={form.fullname}
+              onChange={(e) => setForm({ ...form, fullname: e.target.value })}
+              className="w-full border p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
+
             <select
               value={form.position}
               onChange={(e) => setForm({ ...form, position: e.target.value })}
-              className="w-full border p-2 mb-3 rounded"
+              className="w-full border p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
-              <option value="">Select Position</option>
-              {Object.keys(positionLimits).map((p) => (
-                <option key={p}>{p}</option>
+              {positionOptions.map((pos) => (
+                <option key={pos.value} value={pos.value}>
+                  {pos.label}
+                </option>
               ))}
             </select>
-            <input type="file" accept="image/*" onChange={handleImage} className="mb-3" />
-            {form.image && (
-              <img
-                src={form.image}
-                className="w-20 h-20 rounded-full object-cover mb-3 mx-auto"
-              />
-            )}
+
+            <input
+              type="text"
+              placeholder="Term (e.g., 2022-2025)"
+              value={form.term}
+              onChange={(e) => setForm({ ...form, term: e.target.value })}
+              className="w-full border p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+
+            <select
+              value={form.status}
+              onChange={(e) => setForm({ ...form, status: e.target.value })}
+              className="w-full border p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="CURRENT">Current</option>
+              <option value="PAST">Past</option>
+            </select>
+
+            {/* BUTTONS */}
             <div className="flex justify-end gap-2">
-              <button onClick={() => setFormOpen(false)} className="px-4 py-2 border rounded">
+              <button
+                onClick={() => {
+                  resetForm();
+                  setOpen(false);
+                }}
+                className="px-4 py-2 border rounded-md hover:bg-gray-100"
+              >
                 Cancel
               </button>
-              <button onClick={handleSave} className="bg-green-600 text-white px-4 py-2 rounded">
-                Save
+              <button
+                onClick={handleSubmit}
+                className="px-4 py-2 bg-blue-800 text-white rounded-md hover:bg-blue-900"
+              >
+                {editingId ? "Update" : "Save"}
               </button>
             </div>
           </div>
@@ -363,4 +437,4 @@ const CentalOfficials = () => {
   );
 };
 
-export default CentalOfficials;
+export default CentralOfficials;

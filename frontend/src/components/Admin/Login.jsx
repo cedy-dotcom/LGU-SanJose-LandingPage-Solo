@@ -21,7 +21,7 @@ function Login() {
       { username, password },
       {
         onSuccess: () => {
-          navigate("/Dashboard/homepage");
+          navigate("/Dashboard/hero");
         },
         onError: (err) => {
           const message =
