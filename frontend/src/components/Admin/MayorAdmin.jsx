@@ -175,64 +175,66 @@ const MayorAdmin = () => {
     <div className="mb-10">
       <h2 className="text-xl font-semibold mb-4">{title}</h2>
 
-      <table className="w-full border">
-        <thead className="bg-gray-100">
-          <tr>
-            <th className="p-3 border">Photo</th>
-            <th className="p-3 border">Name</th>
-            <th className="p-3 border">Term</th>
-            <th className="p-3 border">StartedAt</th>
-            <th className="p-3 border">Actions</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          {data.length === 0 ? (
+      <div className="overflow-x-auto -mx-4 sm:mx-0">
+        <table className="w-full border">
+          <thead className="bg-base-200 sticky top-0">
             <tr>
-              <td colSpan="5" className="text-center p-4 text-gray-500">
-                {emptyText}
-              </td>
+              <th className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Photo</th>
+              <th className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Name</th>
+              <th className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Term</th>
+              <th className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base font-semibold hidden sm:table-cell whitespace-nowrap">StartedAt</th>
+              <th className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Actions</th>
             </tr>
-          ) : (
-            data.map((mayor) => (
-              <tr key={mayor.id} className="text-center">
-                <td className="p-3 border">
-                  <img
-                    src={
-                      mayor.photo
-                        ? getImageUrl(mayor.photo)
-                        : "/default-avatar.png"
-                    }
-                    alt={mayor.fullname}
-                    className="w-16 h-16 object-cover rounded-full mx-auto"
-                  />
+          </thead>
+
+          <tbody>
+            {data.length === 0 ? (
+              <tr>
+                <td colSpan="5" className="text-center p-4 text-gray-500 text-xs sm:text-sm">
+                  {emptyText}
                 </td>
-                <td className="p-3 border">{mayor.fullname}</td>
-                <td className="p-3 border">{mayor.term}</td>
-                <td className="p-3 border">
-                  {new Date(mayor.startedAt).toLocaleDateString()}
-                </td>
-                <td className="p-3 border">
-                  <div className="flex justify-center gap-2">
-                    <button
-                      onClick={() => openEditModal(mayor)}
-                      className="bg-yellow-500 text-white px-2 py-1 rounded"
-                    >
-                      Edit
-                    </button>
-                    <button
-                      onClick={() => handleDelete(mayor.id)}
-                      className="bg-red-500 text-white px-2 py-1 rounded"
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </td>
+              </tr>
+            ) : (
+              data.map((mayor) => (
+                <tr key={mayor.id} className="hover:bg-gray-50 transition">
+                  <td className="p-2 sm:p-3 md:p-4 border text-center">
+                    <img
+                      src={
+                        mayor.photo
+                          ? getImageUrl(mayor.photo)
+                          : "/default-avatar.png"
+                      }
+                      alt={mayor.fullname}
+                      className="w-10 h-10 sm:w-12 sm:h-12 md:w-16 md:h-16 object-cover rounded-full mx-auto"
+                    />
+                  </td>
+                  <td className="p-2 sm:p-3 md:p-4 border text-center text-xs sm:text-sm md:text-base">{mayor.fullname}</td>
+                  <td className="p-2 sm:p-3 md:p-4 border text-center text-xs sm:text-sm md:text-base">{mayor.term}</td>
+                  <td className="p-2 sm:p-3 md:p-4 border text-center text-xs sm:text-sm md:text-base">
+                    {new Date(mayor.startedAt).toLocaleDateString()}
+                  </td>
+                  <td className="p-2 sm:p-3 md:p-4 border">
+                    <div className="flex flex-col gap-1">
+                      <button
+                        onClick={() => openEditModal(mayor)}
+                        className="w-full sm:w-auto bg-yellow-500 hover:bg-yellow-600 text-white px-2 sm:px-3 py-1 rounded text-xs md:text-sm transition"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => handleDelete(mayor.id)}
+                        className="w-full sm:w-auto bg-red-500 hover:bg-red-600 text-white px-2 sm:px-3 py-1 rounded text-xs md:text-sm transition"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </td>
               </tr>
             ))
           )}
         </tbody>
       </table>
+      </div>
     </div>
   );
 

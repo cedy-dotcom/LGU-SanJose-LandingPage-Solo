@@ -14,8 +14,10 @@ const getEvents = async (req, res) => {
             }
         });
 
-        // Add dynamic status calculation
-        const eventsWithDynamicStatus = events.map(event => {
+        // Process events: calculate status and update DB if needed
+        const eventsWithDynamicStatus = [];
+        
+        for (const event of events) {
             let dynamicStatus = event.eventStatus;
             
             if (event.eventStatus !== "CANCELLED") {
@@ -31,11 +33,19 @@ const getEvents = async (req, res) => {
                 }
             }
             
-            return {
+            // Update database if status changed
+            if (dynamicStatus !== event.eventStatus) {
+                await prisma.events.update({
+                    where: { id: event.id },
+                    data: { eventStatus: dynamicStatus }
+                });
+            }
+            
+            eventsWithDynamicStatus.push({
                 ...event,
                 eventStatus: dynamicStatus
-            };
-        });
+            });
+        }
 
         res.json({
             message: "success",

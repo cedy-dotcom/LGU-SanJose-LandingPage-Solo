@@ -10,9 +10,6 @@ const getCurrentMayor = async (req, res) => {
                 status: "CURRENT"
             }
         });
-        if (!mayor) {
-            return res.status(404).json({ message: "No current mayor found" });
-        }
         res.json({
             message: "Success",
             data: mayor
@@ -31,10 +28,6 @@ const getPastMayors = async (req, res) => {
                 status: "PAST"
             }
         });
-
-        if (mayors.length === 0) {
-            return res.status(404).json({ message: "No past mayors found" });
-        }
 
         res.status(200).json({
             message: "Success",
@@ -58,10 +51,6 @@ const getViceMayor = async (req, res) => {
             }
         });
 
-        if(!vice_mayor){
-            return res.status(404).json({message: "No Current Vice Mayor Found"});
-        };
-
         res.json({
             message: "success",
             data: vice_mayor
@@ -81,10 +70,6 @@ const getMunicipalCouncilor = async (req, res) => {
                 status: "CURRENT"
             }
         });
-
-        if(councilor.length === 0){
-            return res.status(404).json({message: "No Current Municipal Councilor Found"});
-        };
 
         res.json({
             message: "success",
@@ -381,16 +366,15 @@ const getEvents = async (req, res) => {
             }
         });
 
-        // Filter and update events with dynamic status
-        const filteredEvents = events.filter(event => {
-            if (event.isArchived) return false;
+        // Process events: calculate status, update DB if needed, and filter
+        const processedEvents = [];
+        
+        for (const event of events) {
+            // Skip archived and unpublished events
+            if (event.isArchived) continue;
+            if (event.publishAt && now < new Date(event.publishAt)) continue;
             
-            if (!event.publishAt) return true; // No schedule, publish immediately
-            
-            // Simple check: is publishAt in the past?
-            return now >= new Date(event.publishAt);
-        }).map(event => {
-            // Calculate dynamic status based on current time
+            // Calculate dynamic status
             let dynamicStatus = event.eventStatus;
             
             if (event.eventStatus !== "CANCELLED") {
@@ -406,15 +390,42 @@ const getEvents = async (req, res) => {
                 }
             }
             
-            return {
+            // Update database if status changed
+            if (dynamicStatus !== event.eventStatus) {
+                await prisma.events.update({
+                    where: { id: event.id },
+                    data: { eventStatus: dynamicStatus }
+                });
+            }
+            
+            processedEvents.push({
                 ...event,
                 eventStatus: dynamicStatus
-            };
+            });
+        }
+
+        // Filter featured events: max 2, only non-completed, ordered by date
+        const featuredNonCompleted = processedEvents
+            .filter(event => event.featured && event.eventStatus !== "COMPLETED")
+            .slice(0, 2) // Limit to 2
+            .map(e => e.id); // Get IDs of the 2 featured events allowed
+
+        // Return all events, enforcing max 2 featured
+        const finalEvents = processedEvents.map(event => {
+            // Only keep featured flag if it's in the top 2 featured non-completed events
+            if (event.featured && !featuredNonCompleted.includes(event.id)) {
+                return { ...event, featured: false };
+            }
+            // If it was featured but now completed, remove featured status
+            if (event.featured && event.eventStatus === "COMPLETED") {
+                return { ...event, featured: false };
+            }
+            return event;
         });
 
         res.json({
             message: "success",
-            data: filteredEvents
+            data: finalEvents
         });
     } catch (error) {
         console.error("Error fetching events:", error);

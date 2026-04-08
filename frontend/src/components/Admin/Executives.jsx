@@ -152,41 +152,47 @@ const ExecutivesAdmin = () => {
 
   // ---------------- Table ----------------
   const Table = ({ data }) => (
-    <table className="w-full border border-gray-200 rounded-md overflow-hidden">
-      <thead className="bg-gray-50">
-        <tr>
-          <th className="p-3 border">Photo</th>
-          <th className="p-3 border">Full Name</th>
-          <th className="p-3 border">Term</th>
-          <th className="p-3 border">Status</th>
-          <th className="p-3 border">Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        {data.length === 0 ? (
+    <div className="overflow-x-auto -mx-4 sm:mx-0">
+      <table className="w-full border border-gray-200 rounded-md overflow-hidden">
+        <thead className="bg-base-200 sticky top-0">
           <tr>
-            <td colSpan="5" className="p-4 text-center text-gray-500">No data</td>
+            <th className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Photo</th>
+            <th className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Full Name</th>
+            <th className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Term</th>
+            <th className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Status</th>
+            <th className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Actions</th>
           </tr>
-        ) : (
-          data.map((e) => (
-            <tr key={e.id} className="hover:bg-gray-50">
-              <td className="p-3 text-center">
-                {e.photo ? <img src={getImageUrl(e.photo)} alt="" className="w-14 h-14 rounded-full mx-auto" /> : "-"}
-              </td>
-              <td className="p-3 text-center">{e.fullname}</td>
-              <td className="p-3 text-center">{e.term}</td>
-              <td className="p-3 text-center">{e.status === "CURRENT" ? "Current" : "Past"}</td>
-              <td className="p-3 text-center">
-                <div className="flex justify-center gap-2">
-                  <button onClick={() => openEditModal(e)} className="bg-yellow-500 text-white px-3 py-1 rounded">Edit</button>
-                  <button onClick={() => handleDelete(e.id)} className="bg-red-500 text-white px-3 py-1 rounded">Delete</button>
-                </div>
-              </td>
+        </thead>
+        <tbody>
+          {data.length === 0 ? (
+            <tr>
+              <td colSpan="5" className="p-4 text-center text-gray-500 text-xs sm:text-sm">No data</td>
             </tr>
-          ))
-        )}
-      </tbody>
-    </table>
+          ) : (
+            data.map((e) => (
+              <tr key={e.id} className="hover:bg-gray-50 transition">
+                <td className="p-2 sm:p-3 md:p-4 border text-center">
+                  {e.photo ? <img src={getImageUrl(e.photo)} alt="" className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-full mx-auto" /> : "-"}
+                </td>
+                <td className="p-2 sm:p-3 md:p-4 border text-center text-xs sm:text-sm md:text-base">{e.fullname}</td>
+                <td className="p-2 sm:p-3 md:p-4 border text-center text-xs sm:text-sm md:text-base">{e.term}</td>
+                <td className="p-2 sm:p-3 md:p-4 border text-center text-xs sm:text-sm md:text-base">
+                  <span className={`inline-block px-2 py-1 rounded-full text-xs font-semibold ${e.status === "CURRENT" ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-700"}`}>
+                    {e.status === "CURRENT" ? "Current" : "Past"}
+                  </span>
+                </td>
+                <td className="p-2 sm:p-3 md:p-4 border">
+                  <div className="flex flex-col gap-1">
+                    <button onClick={() => openEditModal(e)} className="w-full sm:w-auto bg-yellow-500 hover:bg-yellow-600 text-white px-2 sm:px-3 py-1 rounded text-xs md:text-sm transition">Edit</button>
+                    <button onClick={() => handleDelete(e.id)} className="w-full sm:w-auto bg-red-500 hover:bg-red-600 text-white px-2 sm:px-3 py-1 rounded text-xs md:text-sm transition">Delete</button>
+                  </div>
+                </td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+    </div>
   );
 
   // ---------------- Collapsible ----------------

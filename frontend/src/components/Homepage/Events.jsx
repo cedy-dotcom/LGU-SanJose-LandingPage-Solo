@@ -1,4 +1,4 @@
-import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel";
+import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from "@/components/ui/carousel";
 import { Calendar } from "lucide-react";
 import { useState, useEffect } from "react";
 import { axiosInstance } from "../../lib/axios.js";
@@ -50,7 +50,7 @@ const EventsCarousel = () => {
           }
           return new Date(a.date) - new Date(b.date);
         })
-        .slice(0, 5); // Limit to 5 events
+        .slice(0, 7); // Limit to 7 events
 
       setEvents(carouselEvents); // Store carousel-filtered events
       setLoading(false);
@@ -63,6 +63,25 @@ const EventsCarousel = () => {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchUpcomingEvents();
+    
+    // Calculate time until next UTC minute boundary
+    const now = new Date();
+    const utcNow = now.getTime();
+    const nextMinute = Math.ceil(utcNow / 60000) * 60000; // Next minute in UTC
+    const timeUntilNextMinute = nextMinute - utcNow;
+    
+    // Set up refresh at UTC minute boundaries
+    const initialTimeout = setTimeout(() => {
+      fetchUpcomingEvents();
+      // Set up recurring refresh every 1 minute (60000 milliseconds)
+      const interval = setInterval(fetchUpcomingEvents, 60000);
+      
+      // Cleanup interval when component unmounts
+      return () => clearInterval(interval);
+    }, timeUntilNextMinute);
+    
+    // Cleanup timeout when component unmounts
+    return () => clearTimeout(initialTimeout);
   }, []);
 
   // Prevent scrolling when modal is open
@@ -292,6 +311,8 @@ const EventsCarousel = () => {
                     </CarouselItem>
                   ))}
                 </CarouselContent>
+                <CarouselPrevious className="absolute left-0 top-1/2 -translate-y-1/2 z-20 -translate-x-16 bg-white/80 hover:bg-white border-gray-300 w-14 h-14 text-gray-800" />
+                <CarouselNext className="absolute right-0 top-1/2 -translate-y-1/2 z-20 translate-x-16 bg-white/80 hover:bg-white border-gray-300 w-14 h-14 text-gray-800" />
               </Carousel>
             )}
           </div>

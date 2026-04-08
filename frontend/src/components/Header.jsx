@@ -1,8 +1,7 @@
-import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useState, useRef, useEffect } from "react";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 // eslint-disable-next-line no-unused-vars
-import { motion } from "framer-motion"
-import { useRef, useEffect } from "react";
+import { motion } from "framer-motion";
 import { gsap } from "gsap";
 
 import { Button } from "@/components/ui/button";
@@ -21,30 +20,35 @@ import {
 
 function Header() {
   const navigate = useNavigate();
+  const location = useLocation();
+
   const [fadeOut, setFadeOut] = useState(false);
   const [fadeOutMobile, setFadeOutMobile] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+
   const mobileMenuRef = useRef(null);
 
+  // GSAP animation for mobile menu
   useEffect(() => {
-  if (mobileMenuRef.current) {
-    if (menuOpen) {
-      gsap.fromTo(
-        mobileMenuRef.current,
-        { x: "100%", opacity: 0 },
-        { x: "0%", opacity: 1, duration: 0.4, ease: "power3.out" }
-      );
-    } else {
-      gsap.to(mobileMenuRef.current, {
-        x: "100%",
-        opacity: 0,
-        duration: 0.3,
-        ease: "power3.in",
-      });
+    if (mobileMenuRef.current) {
+      if (menuOpen) {
+        gsap.fromTo(
+          mobileMenuRef.current,
+          { x: "100%", opacity: 0 },
+          { x: "0%", opacity: 1, duration: 0.4, ease: "power3.out" }
+        );
+      } else {
+        gsap.to(mobileMenuRef.current, {
+          x: "100%",
+          opacity: 0,
+          duration: 0.3,
+          ease: "power3.in",
+        });
+      }
     }
-  }
-}, [menuOpen]);
+  }, [menuOpen]);
 
+  // Navigation helpers with fade
   const handleNavigate = (path) => {
     setFadeOut(true);
     setTimeout(() => {
@@ -55,12 +59,15 @@ function Header() {
 
   const handleNavigateMobile = (path) => {
     setFadeOutMobile(true);
-    setMenuOpen(false); // Close menu when navigating
+    setMenuOpen(false);
     setTimeout(() => {
       navigate(path);
       setFadeOutMobile(false);
     }, 250);
   };
+
+  // Check if route is active
+  const isActive = (path) => location.pathname === path;
 
   const dropdownAnimation = {
     hidden: { opacity: 0, y: -10 },
@@ -91,7 +98,7 @@ function Header() {
               animate={{ x: 0, opacity: 1 }}
               transition={{ duration: 0.8 }}
             >
-              Municipality of San Jose
+              Municipality of San Jose - Partido
             </motion.h1>
             <motion.p
               className="text-[11px] sm:text-xs md:text-sm text-gray-300"
@@ -106,7 +113,12 @@ function Header() {
 
         {/* DESKTOP NAV */}
         <div className="hidden md:flex items-center gap-4">
-          <Link to="/" className="relative text-white font-bold group">
+          <Link
+            to="/"
+            className={`relative font-bold group ${
+              isActive("/") ? "text-yellow-400" : "text-white"
+            }`}
+          >
             Home
             <span className="absolute left-0 bottom-0 w-0 h-0.5 bg-white transition-all duration-300 group-hover:w-full"></span>
           </Link>
@@ -114,7 +126,14 @@ function Header() {
           {/* Barangays Dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="link" className="relative text-white font-bold group">
+              <Button
+                variant="link"
+                className={`relative font-bold group ${
+                  ["/CentralSector","/GulfSector","/RangasSector","/NorthSector"].includes(location.pathname)
+                    ? "text-yellow-400"
+                    : "text-white"
+                }`}
+              >
                 Barangays
                 <span className="absolute left-0 bottom-0 w-0 h-0.5 bg-white transition-all duration-300 hover:w-full"></span>
               </Button>
@@ -128,10 +147,30 @@ function Header() {
                 className="backdrop-blur-md bg-white/70 shadow-xl rounded-lg p-2"
               >
                 <DropdownMenuGroup>
-                  <DropdownMenuItem onClick={() => handleNavigate("/CentralSector")}>Central Sector</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handleNavigate("/GulfSector")}>Gulf Sector</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handleNavigate("/RangasSector")}>Rangas Sector</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handleNavigate("/NorthSector")}>North Sector</DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleNavigate("/CentralSector")}
+                    className={isActive("/CentralSector") ? "bg-gray-200 font-bold" : ""}
+                  >
+                    Central Sector
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleNavigate("/GulfSector")}
+                    className={isActive("/GulfSector") ? "bg-gray-200 font-bold" : ""}
+                  >
+                    Gulf Sector
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleNavigate("/RangasSector")}
+                    className={isActive("/RangasSector") ? "bg-gray-200 font-bold" : ""}
+                  >
+                    Rangas Sector
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleNavigate("/NorthSector")}
+                    className={isActive("/NorthSector") ? "bg-gray-200 font-bold" : ""}
+                  >
+                    North Sector
+                  </DropdownMenuItem>
                 </DropdownMenuGroup>
               </motion.div>
             </DropdownMenuContent>
@@ -140,7 +179,14 @@ function Header() {
           {/* Tourism Dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="link" className="relative text-white font-bold group">
+              <Button
+                variant="link"
+                className={`relative font-bold group ${
+                  ["/TouristSpots","/Festivals","/Map"].includes(location.pathname)
+                    ? "text-yellow-400"
+                    : "text-white"
+                }`}
+              >
                 Tourism
                 <span className="absolute left-0 bottom-0 w-0 h-0.5 bg-white transition-all duration-300 hover:w-full"></span>
               </Button>
@@ -154,14 +200,35 @@ function Header() {
                 className="backdrop-blur-md bg-white/70 shadow-xl rounded-lg p-2"
               >
                 <DropdownMenuGroup>
-                  <DropdownMenuItem onClick={() => handleNavigate("/TouristSpots")}>Tourist Spots</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handleNavigate("/Festivals")}>Festivals</DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleNavigate("/TouristSpots")}
+                    className={isActive("/TouristSpots") ? "bg-gray-200 font-bold" : ""}
+                  >
+                    Tourist Spots
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleNavigate("/Festivals")}
+                    className={isActive("/Festivals") ? "bg-gray-200 font-bold" : ""}
+                  >
+                    Festivals
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleNavigate("/Map")}
+                    className={isActive("/Map") ? "bg-gray-200 font-bold" : ""}
+                  >
+                    City Map
+                  </DropdownMenuItem>
                 </DropdownMenuGroup>
               </motion.div>
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <Link to="/Services" className="relative text-white font-bold group">
+          <Link
+            to="/Services"
+            className={`relative font-bold group ${
+              isActive("/Services") ? "text-yellow-400" : "text-white"
+            }`}
+          >
             Services
             <span className="absolute left-0 bottom-0 w-0 h-0.5 bg-white transition-all duration-300 group-hover:w-full"></span>
           </Link>
@@ -169,7 +236,14 @@ function Header() {
           {/* About Us Dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="link" className="relative text-white font-bold group">
+              <Button
+                variant="link"
+                className={`relative font-bold group ${
+                  ["/History","/OfficeOfTheMayor","/Executives","/Legislatives"].includes(location.pathname)
+                    ? "text-yellow-400"
+                    : "text-white"
+                }`}
+              >
                 About Us
                 <span className="absolute left-0 bottom-0 w-0 h-0.5 bg-white transition-all duration-300 hover:w-full"></span>
               </Button>
@@ -183,11 +257,32 @@ function Header() {
                 className="backdrop-blur-md bg-white/70 shadow-xl rounded-lg p-2"
               >
                 <DropdownMenuGroup>
-                  <DropdownMenuItem onClick={() => handleNavigate("/History")}>History</DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleNavigate("/History")}
+                    className={isActive("/History") ? "bg-gray-200 font-bold" : ""}
+                  >
+                    History
+                  </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuLabel>LEADERSHIP</DropdownMenuLabel>
-                  <DropdownMenuItem onClick={() => handleNavigate("/OfficeOfTheMayor")}>Office of the Mayor</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handleNavigate("/Executives")}>Executives</DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleNavigate("/OfficeOfTheMayor")}
+                    className={isActive("/OfficeOfTheMayor") ? "bg-gray-200 font-bold" : ""}
+                  >
+                    Office of the Mayor
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleNavigate("/Executives")}
+                    className={isActive("/Executives") ? "bg-gray-200 font-bold" : ""}
+                  >
+                    Executives
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => handleNavigate("/Legislatives")}
+                    className={isActive("/Legislatives") ? "bg-gray-200 font-bold" : ""}
+                  >
+                    Legislatives
+                  </DropdownMenuItem>
                 </DropdownMenuGroup>
               </motion.div>
             </DropdownMenuContent>
@@ -197,16 +292,15 @@ function Header() {
         {/* MOBILE HAMBURGER */}
         <div className="md:hidden relative">
           <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
-            {/* Hamburger Button */}
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="text-white text-2xl">
                 {menuOpen ? "✕" : "☰"}
               </Button>
             </DropdownMenuTrigger>
 
-            {/* Dropdown Content */}
             <DropdownMenuContent align="end" className="mt-2 border-none p-0">
               <motion.div
+                ref={mobileMenuRef}
                 initial={{ opacity: 0, y: -10 }}
                 animate={fadeOutMobile ? { opacity: 0, y: -10 } : { opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
@@ -214,7 +308,10 @@ function Header() {
                 className="bg-white rounded-md w-50 flex flex-col p-2"
               >
                 {/* Home */}
-                <DropdownMenuItem onClick={() => handleNavigateMobile("/")}>
+                <DropdownMenuItem
+                  onClick={() => handleNavigateMobile("/")}
+                  className={isActive("/") ? "bg-gray-200 font-bold" : ""}
+                >
                   Home
                 </DropdownMenuItem>
 
@@ -224,10 +321,15 @@ function Header() {
                     Barangays
                   </DropdownMenuSubTrigger>
                   <DropdownMenuSubContent className="bg-white rounded-md flex flex-col p-1 mt-1">
-                    <DropdownMenuItem onClick={() => handleNavigateMobile("/CentralSector")}>Central Sector</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleNavigateMobile("/GulfSector")}>Gulf Sector</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleNavigateMobile("/RangasSector")}>Rangas Sector</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleNavigateMobile("/NorthSector")}>North Sector</DropdownMenuItem>
+                    {["CentralSector","GulfSector","RangasSector","NorthSector"].map((path) => (
+                      <DropdownMenuItem
+                        key={path}
+                        onClick={() => handleNavigateMobile(`/${path}`)}
+                        className={isActive(`/${path}`) ? "bg-gray-200 font-bold" : ""}
+                      >
+                        {path.replace("Sector", " Sector")}
+                      </DropdownMenuItem>
+                    ))}
                   </DropdownMenuSubContent>
                 </DropdownMenuSub>
 
@@ -237,13 +339,25 @@ function Header() {
                     Tourism
                   </DropdownMenuSubTrigger>
                   <DropdownMenuSubContent className="bg-white rounded-md flex flex-col p-1 mt-1">
-                    <DropdownMenuItem onClick={() => handleNavigateMobile("/TouristSpots")}>Tourist Spots</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleNavigateMobile("/Festivals")}>Festivals</DropdownMenuItem>
+                    {["TouristSpots","Festivals","Map"].map((path) => (
+                      <DropdownMenuItem
+                        key={path}
+                        onClick={() => handleNavigateMobile(`/${path}`)}
+                        className={isActive(`/${path}`) ? "bg-gray-200 font-bold" : ""}
+                      >
+                        {path === "Map" ? "City Map" : path.replace(/([A-Z])/g, " $1").trim()}
+                      </DropdownMenuItem>
+                    ))}
                   </DropdownMenuSubContent>
                 </DropdownMenuSub>
 
                 {/* Services */}
-                <DropdownMenuItem onClick={() => handleNavigateMobile("/Services")}>Services</DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => handleNavigateMobile("/Services")}
+                  className={isActive("/Services") ? "bg-gray-200 font-bold" : ""}
+                >
+                  Services
+                </DropdownMenuItem>
 
                 {/* About Us Submenu */}
                 <DropdownMenuSub>
@@ -251,18 +365,21 @@ function Header() {
                     About Us
                   </DropdownMenuSubTrigger>
                   <DropdownMenuSubContent className="bg-white rounded-md flex flex-col p-1 mt-1">
-                    <DropdownMenuItem onClick={() => handleNavigateMobile("/History")}>History</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleNavigateMobile("/OfficeOfTheMayor")}>Office of the Mayor</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleNavigateMobile("/Legislatives")}>Legislatives</DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleNavigateMobile("/Executives")}>Executives</DropdownMenuItem>
+                    {["History","OfficeOfTheMayor","Legislatives","Executives"].map((path) => (
+                      <DropdownMenuItem
+                        key={path}
+                        onClick={() => handleNavigateMobile(`/${path}`)}
+                        className={isActive(`/${path}`) ? "bg-gray-200 font-bold" : ""}
+                      >
+                        {path.replace(/([A-Z])/g, " $1").trim()}
+                      </DropdownMenuItem>
+                    ))}
                   </DropdownMenuSubContent>
                 </DropdownMenuSub>
               </motion.div>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-
-
       </div>
     </div>
   );

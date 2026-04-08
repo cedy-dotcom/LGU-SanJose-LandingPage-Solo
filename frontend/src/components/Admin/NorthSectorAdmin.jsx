@@ -225,28 +225,31 @@ const CentralSectorAdmin = () => {
             + Add
           </button>
 
-          <button
-            className="bg-primary text-white px-3 md:px-4 py-2 rounded-md hover:bg-primary/80 text-sm md:text-base whitespace-nowrap"
+          <NavLink
+            to="/Dashboard/NorthOfficials"
+            className={({ isActive }) =>
+              isActive
+                ? "inline-block bg-blue-700 text-white px-3 md:px-4 py-2 rounded-md text-sm md:text-base whitespace-nowrap shadow-md border-2 border-blue-900 transition-colors"
+                : "inline-block bg-primary text-white px-3 md:px-4 py-2 rounded-md hover:bg-primary/80 text-sm md:text-base whitespace-nowrap transition-colors"
+            }
           >
-            <NavLink to="/Dashboard/NorthOfficials">
             Barangay officials
-            </NavLink>
-          </button>
+          </NavLink>
         </div>
       </div>
 
       {/* Barangay Table - Responsive */}
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto -mx-4 sm:mx-0">
       <table className="w-full border table-auto">
-        <thead className="bg-gray-100">
-          <tr className="bg-base-200">
-            <th className="p-2 md:p-3 border text-xs md:text-sm">Barangay</th>
-            <th className="p-2 md:p-3 border text-xs md:text-sm hidden sm:table-cell">Image</th>
-            <th className="p-2 md:p-3 border text-xs md:text-sm">Title</th>
-            <th className="p-2 md:p-3 border text-xs md:text-sm hidden lg:table-cell">Description</th>
-            <th className="p-2 md:p-3 border text-xs md:text-sm hidden md:table-cell">Location</th>
-            <th className="p-2 md:p-3 border text-center text-xs md:text-sm">Featured</th>
-            <th className="p-2 md:p-3 border text-center text-xs md:text-sm">Actions</th>
+        <thead className="bg-base-200 sticky top-0">
+          <tr>
+            <th className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Barangay</th>
+            <th className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Image</th>
+            <th className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Title</th>
+            <th className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Description</th>
+            <th className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Location</th>
+            <th className="p-2 sm:p-3 md:p-4 border text-center text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Featured</th>
+            <th className="p-2 sm:p-3 md:p-4 border text-center text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -258,33 +261,33 @@ const CentralSectorAdmin = () => {
             </tr>
           ) : (
             data.map((item, index) => (
-              <tr key={item.id}>
-                <td className="p-2 md:p-3 border text-xs md:text-sm">{item.name}</td>
-                <td className="p-2 md:p-3 border hidden sm:table-cell">
+              <tr key={item.id} className="hover:bg-gray-50 transition">
+                <td className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base">{item.name}</td>
+                <td className="p-2 sm:p-3 md:p-4 border">
                   {item.photo && (
-                    <img src={getImageUrl(item.photo)} alt="uploaded" className="w-12 h-12 md:w-16 md:h-16 object-cover rounded" />
+                    <img src={getImageUrl(item.photo)} alt="uploaded" className="w-10 h-10 sm:w-12 sm:h-12 md:w-16 md:h-16 object-cover rounded" />
                   )}
                 </td>
-                <td className="p-2 md:p-3 border text-xs md:text-sm">{item.name}</td>
-                <td className="p-2 md:p-3 border hidden lg:table-cell text-xs md:text-sm">
-                  <ul className="list-disc pl-5">
-                    {item.description && item.description.split("\n").map((line, i) => <li key={i} className="truncate">{line}</li>)}
+                <td className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base">{item.name}</td>
+                <td className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base">
+                  <ul className="list-disc pl-4 space-y-1">
+                    {item.description && item.description.split("\n").slice(0, 2).map((line, i) => <li key={i} className="truncate text-xs">{line}</li>)}
                   </ul>
                 </td>
-                <td className="p-2 md:p-3 border hidden md:table-cell text-xs md:text-sm truncate">
+                <td className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base truncate max-w-xs">
                   {item.googleMapsLink ? item.googleMapsLink : "N/A"}
                 </td>
-                <td className="p-2 md:p-3 border text-center text-xs md:text-sm">
+                <td className="p-2 sm:p-3 md:p-4 border text-center text-xs sm:text-sm md:text-base">
                   {item.featured ? (
-                    <span className="bg-green-100 text-green-700 px-2 md:px-3 py-1 rounded-full text-xs font-semibold">✓ Featured</span>
+                    <span className="inline-block bg-green-100 text-green-700 px-2 sm:px-3 py-1 rounded-full text-xs font-semibold">✓</span>
                   ) : (
-                    <span className="bg-gray-100 text-gray-700 px-2 md:px-3 py-1 rounded-full text-xs">Not Featured</span>
+                    <span className="inline-block bg-gray-100 text-gray-700 px-2 sm:px-3 py-1 rounded-full text-xs">✗</span>
                   )}
                 </td>
-                <td className="p-2 md:p-3 border">
-                  <div className="flex flex-col sm:flex-row justify-center gap-1 sm:gap-2">
-                    <button onClick={() => handleEdit(index)} className="bg-yellow-500 text-white px-2 md:px-3 py-1 rounded text-xs md:text-sm">Edit</button>
-                    <button onClick={() => handleDelete(index)} className="bg-red-500 text-white px-2 md:px-3 py-1 rounded text-xs md:text-sm">Delete</button>
+                <td className="p-2 sm:p-3 md:p-4 border">
+                  <div className="flex flex-col gap-1">
+                    <button onClick={() => handleEdit(index)} className="w-full sm:w-auto bg-yellow-500 hover:bg-yellow-600 text-white px-2 sm:px-3 py-1 rounded text-xs md:text-sm transition">Edit</button>
+                    <button onClick={() => handleDelete(index)} className="w-full sm:w-auto bg-red-500 hover:bg-red-600 text-white px-2 sm:px-3 py-1 rounded text-xs md:text-sm transition">Delete</button>
                   </div>
                 </td>
               </tr>

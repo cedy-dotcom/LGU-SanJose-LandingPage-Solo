@@ -121,6 +121,19 @@ model mayor {
   updatedAt DateTime     @updatedAt
 }
 
+model utilitylocation {
+  id          String               @id @default(uuid())
+  name        String
+  description String?
+  type        utilitylocation_type
+  address     String
+  latitude    Float
+  longitude   Float
+  photo       String?
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+}
+
 enum barangayofficial_position {
   CAPTAIN
   COUNCILOR
@@ -175,4 +188,14 @@ enum executives_status {
 enum mayor_status {
   CURRENT
   PAST
+}
+
+enum utilitylocation_type {
+  BANK
+  GOVERNMENT
+  HOSPITAL
+  FIRE_STATION
+  POLICE_STATION
+  SCHOOL
+  OTHER
 }

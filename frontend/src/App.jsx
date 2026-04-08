@@ -15,6 +15,7 @@ import SocialServices from "./components/Services/SocialServices";
 import CivilRegistryServices from "./components/Services/CivilRegistryServices";
 import TouristSpots from "./components/Tourism/TouristSpots";
 import Festivals from "./components/Tourism/Festivals";
+import CityMap from "./components/Tourism/CityMap";
 import Login from "./components/Admin/Login";
 import AdminLayout from "./components/Admin/AdminLayout";
 import HomepageAdmin from "./components/Admin/HomepageAdmin";
@@ -89,6 +90,7 @@ function App() {
                 <Route path="/Services" element={<Services />} />
                 <Route path="/TouristSpots" element={<TouristSpots />} />
                 <Route path="/Festivals" element={<Festivals />} />
+                <Route path="/Map" element={<CityMap />} />
                 <Route path="/OnlineServices" element={<OnlineServices />} />
                 <Route path="/SocialServices" element={<SocialServices />} />
                 <Route path="/CivilRegistryServices" element={<CivilRegistryServices />} />

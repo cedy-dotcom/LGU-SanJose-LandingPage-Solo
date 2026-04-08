@@ -173,59 +173,61 @@ useEffect(() => {
       </div>
 
       {/* TABLE */}
-      <table className="w-full border">
-        <thead className="bg-gray-100">
-          <tr className="bg-base-200">
-            <th className="p-3 border">Image</th>
-            <th className="p-3 border">Title</th>
-            <th className="p-3 border">Synopsis</th>
-            <th className="p-3 border">Description</th>
-            <th className="p-3 border text-center">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.length === 0 ? (
+      <div className="overflow-x-auto -mx-4 sm:mx-0">
+        <table className="w-full border">
+          <thead className="bg-base-200 sticky top-0">
             <tr>
-              <td colSpan="5" className="text-center p-4 text-gray-500">
-                No festivals yet
-              </td>
+              <th className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Image</th>
+              <th className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Title</th>
+              <th className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Synopsis</th>
+              <th className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Description</th>
+              <th className="p-2 sm:p-3 md:p-4 border text-center text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Actions</th>
             </tr>
-          ) : (
-            data.map((item) => (
-              <tr key={item.id}>
-                <td className="p-3 border">
-                  {item.photo && (
-                    <img
-                      src={getImageUrl(item.photo)}
-                      alt="festival"
-                      className="w-16 h-16 object-cover rounded"
-                    />
-                  )}
-                </td>
-                <td className="p-3 border">{item.title}</td>
-                <td className="p-3 border whitespace-pre-line">{item.synopsis}</td>
-                <td className="p-3 border whitespace-pre-line">{item.description}</td>
-                <td className="p-3 border">
-                  <div className="flex justify-center gap-2">
-                    <button
-                      onClick={() => handleEdit(item)}
-                      className="bg-yellow-500 text-white px-3 py-1 rounded"
-                    >
-                      Edit
-                    </button>
-                    <button
-                      onClick={() => handleDelete(item.id)}
-                      className="bg-red-500 text-white px-3 py-1 rounded"
-                    >
-                      Delete
-                    </button>
-                  </div>
+          </thead>
+          <tbody>
+            {data.length === 0 ? (
+              <tr>
+                <td colSpan="5" className="text-center p-4 text-gray-500 text-xs sm:text-sm">
+                  No festivals yet
                 </td>
               </tr>
-            ))
-          )}
-        </tbody>
-      </table>
+            ) : (
+              data.map((item) => (
+                <tr key={item.id} className="hover:bg-gray-50 transition">
+                  <td className="p-2 sm:p-3 md:p-4 border">
+                    {item.photo && (
+                      <img
+                        src={getImageUrl(item.photo)}
+                        alt="festival"
+                        className="w-10 h-10 sm:w-12 sm:h-12 md:w-16 md:h-16 object-cover rounded"
+                      />
+                    )}
+                  </td>
+                  <td className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base">{item.title}</td>
+                  <td className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base whitespace-normal line-clamp-2">{item.synopsis}</td>
+                  <td className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base whitespace-normal line-clamp-2">{item.description}</td>
+                  <td className="p-2 sm:p-3 md:p-4 border">
+                    <div className="flex flex-col gap-1">
+                      <button
+                        onClick={() => handleEdit(item)}
+                        className="w-full sm:w-auto bg-yellow-500 hover:bg-yellow-600 text-white px-2 sm:px-3 py-1 rounded text-xs md:text-sm transition"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => handleDelete(item.id)}
+                        className="w-full sm:w-auto bg-red-500 hover:bg-red-600 text-white px-2 sm:px-3 py-1 rounded text-xs md:text-sm transition"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
 
       {/* MODAL */}
       {open && (

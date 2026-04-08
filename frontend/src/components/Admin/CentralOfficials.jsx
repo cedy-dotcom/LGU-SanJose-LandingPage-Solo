@@ -156,7 +156,7 @@ const CentralOfficials = () => {
       setOpen(false);
     } catch (err) {
       console.error("Error saving official:", err);
-      showNotif(err.response?.data?.message || "Failed to save official", "error");
+      alert(err.response?.data?.message || "Failed to save official", "error");
     }
   };
 
