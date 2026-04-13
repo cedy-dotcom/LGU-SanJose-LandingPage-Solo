@@ -7,14 +7,16 @@ import {
   deleteUtilityLocation,
 } from "../controllers/utilityLocationController.js";
 import { upload } from "../middlewares/uploadMiddlewares.js";
+import { validate } from "../middlewares/validation.js";
+import { utilityLocationSchema } from "../validation/utilityLocationValidation.js";
 
 const router = express.Router();
 
 // CRUD Operations
-router.post("/", upload.single("photo"), createUtilityLocation);
+router.post("/", upload.single("photo"), validate(utilityLocationSchema), createUtilityLocation);
 router.get("/", getUtilityLocations);
 router.get("/:id", getUtilityLocation);
-router.put("/:id", upload.single("photo"), updateUtilityLocation);
+router.put("/:id", upload.single("photo"), validate(utilityLocationSchema), updateUtilityLocation);
 router.delete("/:id", deleteUtilityLocation);
 
 export default router;
