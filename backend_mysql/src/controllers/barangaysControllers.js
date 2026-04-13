@@ -112,9 +112,22 @@ const addBarangays = async (req, res) => {
   } = req.body;
 
   try {
-    if (!name || !address || !sector) {
+        const missingFields = [];
+
+        if (!name) missingFields.push("name");
+        if (!address) missingFields.push("address");
+        if (!sector) missingFields.push("sector");
+
+        if (missingFields.length > 0) {
       if (req.file) fs.unlinkSync(req.file.path);
-      return res.status(400).json({ message: "Missing required fields" });
+            return res.status(400).json({
+                message: "Missing required fields",
+                errors: missingFields.map((field) => ({
+                    field,
+                    message: `${field} is required`,
+                })),
+                errorCount: missingFields.length,
+            });
     }
 
     const photoPath = req.file ? `/uploads/${req.file.filename}` : null;

@@ -129,7 +129,12 @@ model utilitylocation {
   address     String
   latitude    Float
   longitude   Float
+  phone       String?
+  email       String?
+  website     String?
+  barangay    String?
   photo       String?
+  featured    Boolean              @default(false)
   createdAt   DateTime             @default(now())
   updatedAt   DateTime             @updatedAt
 }
