@@ -12,10 +12,8 @@ export const createUtilityLocation = async (req, res) => {
       address,
       latitude,
       longitude,
-      phone,
       email,
       website,
-      barangay,
       featured,
     } = req.body;
 
@@ -41,10 +39,8 @@ export const createUtilityLocation = async (req, res) => {
         address,
         latitude: parseFloat(latitude),
         longitude: parseFloat(longitude),
-        phone,
         email,
         website,
-        barangay,
         photo: photoPath,
         featured: featured === true || featured === "true",
       },
@@ -127,10 +123,8 @@ export const updateUtilityLocation = async (req, res) => {
       address,
       latitude,
       longitude,
-      phone,
       email,
       website,
-      barangay,
       featured,
     } = req.body;
 
@@ -170,10 +164,8 @@ export const updateUtilityLocation = async (req, res) => {
       ...(address && { address }),
       ...(latitude !== undefined && { latitude: parseFloat(latitude) }),
       ...(longitude !== undefined && { longitude: parseFloat(longitude) }),
-      ...(phone && { phone }),
       ...(email && { email }),
       ...(website && { website }),
-      ...(barangay && { barangay }),
       ...(featured !== undefined && { featured: featured === true || featured === "true" }),
       ...(photoPath && { photo: photoPath }),
     };

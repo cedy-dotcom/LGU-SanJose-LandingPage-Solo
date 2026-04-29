@@ -5,7 +5,7 @@ import path from "path";
 // Get all map data (barangays, tourism, utility locations)
 export const getMapData = async (req, res) => {
   try {
-    const [barangays, tourism, utilityLocations] = await Promise.all([
+    const [barangays, tourism, events, utilityLocations] = await Promise.all([
       prisma.barangay.findMany({
         select: {
           id: true,
@@ -27,6 +27,20 @@ export const getMapData = async (req, res) => {
           photo: true,
           synopsis: true,
           type: true,
+          latitude: true,
+          longitude: true,
+        },
+      }),
+      prisma.events.findMany({
+        select: {
+          id: true,
+          title: true,
+          date: true,
+          venue: true,
+          photo: true,
+          eventStatus: true,
+          latitude: true,
+          longitude: true,
         },
       }),
       prisma.utilitylocation.findMany({
@@ -48,6 +62,7 @@ export const getMapData = async (req, res) => {
       data: {
         barangays,
         tourism,
+        events,
         utilityLocations,
       },
     });

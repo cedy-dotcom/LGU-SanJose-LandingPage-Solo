@@ -9,6 +9,7 @@ import Footer from "./components/Footer";
 import History from "./components/AboutUs/History";
 import OfficeOTMayor from "./components/AboutUs/OfficeOTMayor";
 import Executives from "./components/AboutUs/Executives";
+import Legislative from "./components/AboutUs/Legislative";
 import Services from "./components/Services/Services";
 import OnlineServices from "./components/Services/OnlineServices";
 import SocialServices from "./components/Services/SocialServices";
@@ -25,8 +26,10 @@ import NorthSectorAdmin from "./components/Admin/NorthSectorAdmin";
 import RangasSectorAdmin from "./components/Admin/RangasSectorAdmin";
 import FestivalsAdmin from "./components/Admin/FestivalsAdmin";
 import TouristSpotsAdmin from "./components/Admin/TouristSpotsAdmin";
+import UtilityLocationAdmin from "./components/Admin/UtilityLocationAdmin";
 import MayorAdmin from "./components/Admin/MayorAdmin";
 import ExecutivesAdmin from "./components/Admin/Executives";
+import LegislativeAdmin from "./components/Admin/Legislative";
 import EventsAdmin from "./components/Admin/EventsAdmin";
 import CentralPublicOfficials from "./components/Sector/CentralOfficials";
 import GulfPublicOfficials from "./components/Sector/GulfOfficials";
@@ -62,8 +65,10 @@ function App() {
           <Route path="rangas-sector" element={<RangasSectorAdmin />} />
           <Route path="Festivals" element={<FestivalsAdmin />} />
           <Route path="TouristSpots" element={<TouristSpotsAdmin />} />
+          <Route path="CityMap" element={<UtilityLocationAdmin />} />
           <Route path="mayor" element={<MayorAdmin />} />
           <Route path="executives" element={<ExecutivesAdmin />} />
+          <Route path="legislative" element={<LegislativeAdmin />} />
           
           <Route path="CentralOfficials" element={<CentralOfficials />} />
           <Route path="GulfOfficials" element={<GulfOfficials />} />
@@ -87,6 +92,7 @@ function App() {
                 <Route path="/History" element={<History />} />
                 <Route path="/OfficeOfTheMayor" element={<OfficeOTMayor />} />
                 <Route path="/Executives" element={<Executives />} />
+                <Route path="/Legislative" element={<Legislative />} />
                 <Route path="/Services" element={<Services />} />
                 <Route path="/TouristSpots" element={<TouristSpots />} />
                 <Route path="/Festivals" element={<Festivals />} />

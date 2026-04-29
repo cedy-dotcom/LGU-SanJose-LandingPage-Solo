@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { getCurrentMayor, getPastMayors,getViceMayor, getMunicipalCouncilor, getTouristSpot, getFestival, getNorthSector, getGulfSector, getRangasSector, getCentralSector, getCaptain, getCouncilors, getSecretary, getTreasurer, getSKChairman, getOfficialsByBarangayId, getHomepage, getEvents } from "../controllers/publicController.js";
+import { getCurrentMayor, getPastMayors, getViceMayor, getMunicipalCouncilor, getCurrentLegislators, getPastLegislators, getTouristSpot, getFestival, getNorthSector, getGulfSector, getRangasSector, getCentralSector, getCaptain, getCouncilors, getSecretary, getTreasurer, getSKChairman, getOfficialsByBarangayId, getHomepage, getEvents } from "../controllers/publicController.js";
 import { get } from "node:http";
 
 const router = Router();
@@ -9,6 +9,8 @@ router.get("/mayor/current", getCurrentMayor);
 router.get("/mayor/past", getPastMayors);
 router.get("/executives/current/vice-mayor", getViceMayor);
 router.get("/executives/current/municipal-councilor", getMunicipalCouncilor);
+router.get("/legislative/current", getCurrentLegislators);
+router.get("/legislative/past", getPastLegislators);
 
 // Public routes for tourism page
 router.get("/tourism/tourist-spots", getTouristSpot);

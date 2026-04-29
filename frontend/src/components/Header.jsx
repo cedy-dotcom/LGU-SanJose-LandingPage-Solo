@@ -239,7 +239,7 @@ function Header() {
               <Button
                 variant="link"
                 className={`relative font-bold group ${
-                  ["/History","/OfficeOfTheMayor","/Executives","/Legislatives"].includes(location.pathname)
+                  ["/History","/OfficeOfTheMayor","/Executives","/Legislative"].includes(location.pathname)
                     ? "text-yellow-400"
                     : "text-white"
                 }`}
@@ -278,10 +278,10 @@ function Header() {
                     Executives
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onClick={() => handleNavigate("/Legislatives")}
-                    className={isActive("/Legislatives") ? "bg-gray-200 font-bold" : ""}
+                    onClick={() => handleNavigate("/Legislative")}
+                    className={isActive("/Legislative") ? "bg-gray-200 font-bold" : ""}
                   >
-                    Legislatives
+                    Legislative
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
               </motion.div>
@@ -365,7 +365,7 @@ function Header() {
                     About Us
                   </DropdownMenuSubTrigger>
                   <DropdownMenuSubContent className="bg-white rounded-md flex flex-col p-1 mt-1">
-                    {["History","OfficeOfTheMayor","Legislatives","Executives"].map((path) => (
+                    {["History","OfficeOfTheMayor","Legislative","Executives"].map((path) => (
                       <DropdownMenuItem
                         key={path}
                         onClick={() => handleNavigateMobile(`/${path}`)}

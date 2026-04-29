@@ -9,6 +9,8 @@ const TouristSpotsAdmin = () => {
   const [synopsis, setSynopsis] = useState("");
   const [description, setDescription] = useState("");
   const [featured, setFeatured] = useState(false);
+  const [latitude, setLatitude] = useState("");
+  const [longitude, setLongitude] = useState("");
 
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
@@ -44,6 +46,8 @@ const TouristSpotsAdmin = () => {
     setSynopsis("");
     setDescription("");
     setFeatured(false);
+    setLatitude("");
+    setLongitude("");
     setFile(null);
     setPreview(null);
     setFileName("");
@@ -92,6 +96,8 @@ const TouristSpotsAdmin = () => {
       formData.append("description", description);
       formData.append("type", "TOURIST_SPOT");
       formData.append("featured", featured ? "true" : "false");
+      if (latitude) formData.append("latitude", latitude);
+      if (longitude) formData.append("longitude", longitude);
       if (file) formData.append("photo", file);
 
       if (editId) {
@@ -301,6 +307,26 @@ const TouristSpotsAdmin = () => {
               onChange={(e) => setDescription(e.target.value)}
               className="w-full border p-2 rounded mb-4 h-28"
             />
+
+            <label className="block mb-2 text-gray-700">Location (Coordinates)</label>
+            <div className="grid grid-cols-2 gap-2 mb-4">
+              <input
+                type="number"
+                placeholder="Latitude"
+                value={latitude}
+                onChange={(e) => setLatitude(e.target.value)}
+                className="border p-2 rounded"
+                step="any"
+              />
+              <input
+                type="number"
+                placeholder="Longitude"
+                value={longitude}
+                onChange={(e) => setLongitude(e.target.value)}
+                className="border p-2 rounded"
+                step="any"
+              />
+            </div>
 
             <div className="flex items-center gap-2 mb-4">
               <input

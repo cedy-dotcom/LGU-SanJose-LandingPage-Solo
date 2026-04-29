@@ -55,6 +55,10 @@ const iconConfigs = {
     color: "#06B6D4",
     icon: "🏫",
   },
+  CHURCH: {
+    color: "#A855F7",
+    icon: "⛪",
+  },
   OTHER: {
     color: "#6B7280",
     icon: "📍",
@@ -299,10 +303,29 @@ function CityMap() {
 
   if (loading) {
     return (
-      <div className="w-full h-screen flex items-center justify-center bg-gray-100">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading map data...</p>
+      <div ref={sectionRef} className="w-full h-screen flex relative bg-white">
+        {/* Show map immediately even while loading */}
+        <MapContainer
+          center={[13.6, 123.4]}
+          zoom={13}
+          style={{ width: "100%", height: "100%", zIndex: 1 }}
+          zoomControl={true}
+        >
+          <TileLayer
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          />
+          <BoundaryLayer />
+          <MapController selectedMarker={selectedMarker} />
+          <MapLayerSwitcher satelliteMode={satelliteMode} setSatelliteMode={setSatelliteMode} />
+        </MapContainer>
+
+        {/* Loading Overlay */}
+        <div className="absolute inset-0 flex items-center justify-center bg-black/20 z-50 rounded">
+          <div className="bg-white p-6 rounded-lg shadow-lg text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
+            <p className="text-gray-600">Loading map data...</p>
+          </div>
         </div>
       </div>
     );
@@ -379,15 +402,21 @@ function CityMap() {
                 { id: "all", label: "All" },
                 { id: "barangay", label: "Barangays" },
                 { id: "tourism", label: "Tourism" },
+                { id: "event", label: "Events" },
                 { id: "BANK", label: "Banks" },
                 { id: "GOVERNMENT", label: "Government" },
+                { id: "HOSPITAL", label: "Hospital" },
+                { id: "FIRE_STATION", label: "Fire Station" },
+                { id: "POLICE_STATION", label: "Police" },
+                { id: "SCHOOL", label: "School" },
+                { id: "CHURCH", label: "Church" },
               ].map((cat) => (
                 <button
                   key={cat.id}
                   onClick={() => setSelectedCategory(cat.id)}
-                  className={`px-2.5 py-1 text-xs font-semibold rounded transition-all ${
+                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${
                     selectedCategory === cat.id
-                      ? "bg-blue-500 text-white"
+                      ? "bg-blue-800 text-white"
                       : !satelliteMode
                       ? "bg-gray-700 text-gray-300 hover:bg-gray-600"
                       : "bg-gray-200 text-gray-700 hover:bg-gray-300"
@@ -557,7 +586,7 @@ function CityMap() {
         {sidebarOpen ? "◀" : "▶"}
       </button>
 
-      {/* Map Container - Adjusts width based on sidebar */}
+      {/* Map Container - Always display map with boundary, add markers when data is available */}
       <div 
         className="flex-1 relative w-full h-full transition-all duration-300 overflow-hidden" 
         style={{ 
@@ -565,106 +594,100 @@ function CityMap() {
           zIndex: 0 
         }}
       >
-        {filteredData && (filteredData.barangays?.length > 0 || filteredData.tourism?.length > 0 || filteredData.utilityLocations?.length > 0) ? (
-          <MapContainer
-            center={[13.70, 123.59]}
-            zoom={13}
-            minZoom={12}
-            maxZoom={16}
-            scrollWheelZoom={true}
-            className="w-full h-full"
-            style={{ zIndex: 0 }}
-            whenCreated={(map) => {
-              setTimeout(() => {
-                map.invalidateSize();
-              }, 100);
-            }}
-          >
-            <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            />
-            
-            {/* Map Controller - Handles zoom to selected location */}
-            <MapController selectedMarker={selectedMarker} />
-            
-            {/* Map Resizer - Recalculates size when sidebar changes */}
-            <MapResizer sidebarOpen={sidebarOpen} />
-            
-            {/* Map Layer Switcher */}
-            <MapLayerSwitcher satelliteMode={satelliteMode} setSatelliteMode={setSatelliteMode} />
-            
-            {/* Boundary Layer */}
-            <BoundaryLayer />
+        <MapContainer
+          center={[13.70, 123.59]}
+          zoom={13}
+          minZoom={13}
+          maxZoom={18}
+          scrollWheelZoom={true}
+          className="w-full h-full"
+          style={{ zIndex: 0 }}
+          whenCreated={(map) => {
+            setTimeout(() => {
+              map.invalidateSize();
+            }, 100);
+          }}
+        >
+          <TileLayer
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          />
+          
+          {/* Map Controller - Handles zoom to selected location */}
+          <MapController selectedMarker={selectedMarker} />
+          
+          {/* Map Resizer - Recalculates size when sidebar changes */}
+          <MapResizer sidebarOpen={sidebarOpen} />
+          
+          {/* Map Layer Switcher */}
+          <MapLayerSwitcher satelliteMode={satelliteMode} setSatelliteMode={setSatelliteMode} />
+          
+          {/* Boundary Layer - Always shown */}
+          <BoundaryLayer />
 
-            {/* Barangay Markers */}
-            {(filteredData.barangays || []).map((location) => 
-              location.latitude && location.longitude ? (
-                <Marker
-                  key={`barangay-${location.id}`}
-                  position={[location.latitude, location.longitude]}
-                  icon={createCustomIcon("barangay", 40)}
-                  eventHandlers={{
-                    click: () => {
-                      setSelectedMarker({ ...location, type: "barangay" });
-                      setSidebarOpen(true);
-                    },
-                  }}
-                >
-                  <Tooltip permanent direction="right" offset={[15, 0]} className="location-label">
-                    <div className="font-semibold text-xs">{location.name}</div>
-                  </Tooltip>
-                </Marker>
-              ) : null
-            )}
+          {/* Barangay Markers - Only when data available */}
+          {filteredData && (filteredData.barangays || []).map((location) => 
+            location.latitude && location.longitude ? (
+              <Marker
+                key={`barangay-${location.id}`}
+                position={[location.latitude, location.longitude]}
+                icon={createCustomIcon("barangay", 40)}
+                eventHandlers={{
+                  click: () => {
+                    setSelectedMarker({ ...location, type: "barangay" });
+                    setSidebarOpen(true);
+                  },
+                }}
+              >
+                <Tooltip permanent direction="right" offset={[15, 0]} className="location-label">
+                  <div className="font-semibold text-xs">{location.name}</div>
+                </Tooltip>
+              </Marker>
+            ) : null
+          )}
 
-            {/* Tourism Markers */}
-            {(filteredData.tourism || []).map((location) => 
-              location.latitude && location.longitude ? (
-                <Marker
-                  key={`tourism-${location.id}`}
-                  position={[location.latitude, location.longitude]}
-                  icon={createCustomIcon("tourism", 40)}
-                  eventHandlers={{
-                    click: () => {
-                      setSelectedMarker({ ...location, type: "tourism" });
-                      setSidebarOpen(true);
-                    },
-                  }}
-                >
-                  <Tooltip permanent direction="right" offset={[15, 0]} className="location-label">
-                    <div className="font-semibold text-xs">{location.title || location.name}</div>
-                  </Tooltip>
-                </Marker>
-              ) : null
-            )}
+          {/* Tourism Markers - Only when data available */}
+          {filteredData && (filteredData.tourism || []).map((location) => 
+            location.latitude && location.longitude ? (
+              <Marker
+                key={`tourism-${location.id}`}
+                position={[location.latitude, location.longitude]}
+                icon={createCustomIcon("tourism", 40)}
+                eventHandlers={{
+                  click: () => {
+                    setSelectedMarker({ ...location, type: "tourism" });
+                    setSidebarOpen(true);
+                  },
+                }}
+              >
+                <Tooltip permanent direction="right" offset={[15, 0]} className="location-label">
+                  <div className="font-semibold text-xs">{location.title || location.name}</div>
+                </Tooltip>
+              </Marker>
+            ) : null
+          )}
 
-            {/* Utility Location Markers */}
-            {(filteredData.utilityLocations || []).map((location) => 
-              location.latitude && location.longitude ? (
-                <Marker
-                  key={`utility-${location.id}`}
-                  position={[location.latitude, location.longitude]}
-                  icon={createCustomIcon(location.type || "OTHER", 40)}
-                  eventHandlers={{
-                    click: () => {
-                      setSelectedMarker({ ...location, type: "utility" });
-                      setSidebarOpen(true);
-                    },
-                  }}
-                >
-                  <Tooltip permanent direction="right" offset={[15, 0]} className="location-label">
-                    <div className="font-semibold text-xs">{location.name}</div>
-                  </Tooltip>
-                </Marker>
-              ) : null
-            )}
-          </MapContainer>
-        ) : (
-          <div className="w-full h-full flex items-center justify-center bg-gray-100">
-            <p className="text-gray-600">No locations to display</p>
-          </div>
-        )}
+          {/* Utility Location Markers - Only when data available */}
+          {filteredData && (filteredData.utilityLocations || []).map((location) => 
+            location.latitude && location.longitude ? (
+              <Marker
+                key={`utility-${location.id}`}
+                position={[location.latitude, location.longitude]}
+                icon={createCustomIcon(location.type || "OTHER", 40)}
+                eventHandlers={{
+                  click: () => {
+                    setSelectedMarker({ ...location, type: "utility" });
+                    setSidebarOpen(true);
+                  },
+                }}
+              >
+                <Tooltip permanent direction="right" offset={[15, 0]} className="location-label">
+                  <div className="font-semibold text-xs">{location.name}</div>
+                </Tooltip>
+              </Marker>
+            ) : null
+          )}
+        </MapContainer>
       </div>
 
       <style>{`

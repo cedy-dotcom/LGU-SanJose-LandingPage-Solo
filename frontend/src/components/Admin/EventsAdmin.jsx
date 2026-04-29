@@ -15,6 +15,8 @@ const EventsAdmin = () => {
   const [featured, setFeatured] = useState(false);
   const [link, setLink] = useState("");
   const [publishAt, setPublishAt] = useState("");
+  const [latitude, setLatitude] = useState("");
+  const [longitude, setLongitude] = useState("");
 
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
@@ -74,6 +76,8 @@ const EventsAdmin = () => {
     setFeatured(false);
     setLink("");
     setPublishAt("");
+    setLatitude("");
+    setLongitude("");
     setFile(null);
     setPreview(null);
     setEditId(null);
@@ -167,6 +171,8 @@ const EventsAdmin = () => {
       formData.append("featured", featured ? "true" : "false");
       formData.append("link", link || "");
       formData.append("publishAt", utcPublishAt);
+      if (latitude) formData.append("latitude", latitude);
+      if (longitude) formData.append("longitude", longitude);
       if (file) formData.append("photo", file);
 
       if (editId) {
@@ -442,6 +448,26 @@ const EventsAdmin = () => {
               onChange={(e) => setVenue(e.target.value)}
               className="w-full border p-2 rounded mb-3"
             />
+
+            <label className="block mb-2 text-gray-700">Location (Coordinates)</label>
+            <div className="grid grid-cols-2 gap-2 mb-3">
+              <input
+                type="number"
+                placeholder="Latitude"
+                value={latitude}
+                onChange={(e) => setLatitude(e.target.value)}
+                className="border p-2 rounded"
+                step="any"
+              />
+              <input
+                type="number"
+                placeholder="Longitude"
+                value={longitude}
+                onChange={(e) => setLongitude(e.target.value)}
+                className="border p-2 rounded"
+                step="any"
+              />
+            </div>
 
             <label className="block mb-2 text-gray-700">Event Date & Time: *</label>
             <div className="flex gap-2 mb-3">

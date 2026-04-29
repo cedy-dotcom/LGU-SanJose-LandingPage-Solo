@@ -87,6 +87,17 @@ const getTouristSpot = async (req, res) => {
         const tourist_spot = await prisma.tourism.findMany({
             where: {
                 type: "TOURIST_SPOT"
+            },
+            select: {
+              id: true,
+              title: true,
+              photo: true,
+              synopsis: true,
+              description: true,
+              type: true,
+              featured: true,
+              latitude: true,
+              longitude: true,
             }
         });
 
@@ -109,6 +120,17 @@ const getFestival = async (req, res) => {
         const festival = await prisma.tourism.findMany({
             where: {
                 type: "FESTIVAL"
+            },
+            select: {
+              id: true,
+              title: true,
+              photo: true,
+              synopsis: true,
+              description: true,
+              type: true,
+              featured: true,
+              latitude: true,
+              longitude: true,
             }
         })
 
@@ -361,6 +383,22 @@ const getEvents = async (req, res) => {
     try {
         const now = new Date();
         const events = await prisma.events.findMany({
+            select: {
+              id: true,
+              title: true,
+              description: true,
+              date: true,
+              endDate: true,
+              venue: true,
+              photo: true,
+              eventStatus: true,
+              category: true,
+              featured: true,
+              isArchived: true,
+              publishAt: true,
+              latitude: true,
+              longitude: true,
+            },
             orderBy: {
                 date: "asc"
             }
@@ -432,5 +470,42 @@ const getEvents = async (req, res) => {
         res.status(500).json({ message: "Internal Server Error" });
     }
 };
+
+//Legislators
+const getCurrentLegislators = async (req, res) => {
+    try {
+        const legislators = await prisma.legislative.findMany({
+            where: {
+                status: "CURRENT"
+            }
+        });
+
+        res.json({
+            message: "success",
+            data: legislators
+        });
+    } catch (error) {
+        console.error("Error fetching current legislators", error);
+        res.status(500).json({message: "Internal Server Error"});
+    }
+}
+
+const getPastLegislators = async (req, res) => {
+    try {
+        const legislators = await prisma.legislative.findMany({
+            where: {
+                status: "PAST"
+            }
+        });
+
+        res.json({
+            message: "success",
+            data: legislators
+        });
+    } catch (error) {
+        console.error("Error fetching past legislators", error);
+        res.status(500).json({message: "Internal Server Error"});
+    }
+}
     
-export { getCurrentMayor, getPastMayors, getViceMayor, getMunicipalCouncilor, getTouristSpot, getFestival, getNorthSector, getGulfSector, getRangasSector, getCentralSector, getCaptain, getCouncilors, getSecretary, getTreasurer, getSKChairman, getOfficialsByBarangayId, getHomepage, getEvents };
+export { getCurrentMayor, getPastMayors, getViceMayor, getMunicipalCouncilor, getCurrentLegislators, getPastLegislators, getTouristSpot, getFestival, getNorthSector, getGulfSector, getRangasSector, getCentralSector, getCaptain, getCouncilors, getSecretary, getTreasurer, getSKChairman, getOfficialsByBarangayId, getHomepage, getEvents };

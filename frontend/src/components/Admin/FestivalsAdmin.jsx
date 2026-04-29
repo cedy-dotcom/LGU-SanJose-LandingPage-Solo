@@ -8,6 +8,8 @@ const FestivalsAdmin = () => {
   const [title, setTitle] = useState("");
   const [synopsis, setSynopsis] = useState("");
   const [description, setDescription] = useState("");
+  const [latitude, setLatitude] = useState("");
+  const [longitude, setLongitude] = useState("");
 
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
@@ -43,6 +45,8 @@ useEffect(() => {
     setTitle("");
     setSynopsis("");
     setDescription("");
+    setLatitude("");
+    setLongitude("");
     setFile(null);
     setPreview(null);
     setFileName("");
@@ -90,6 +94,8 @@ useEffect(() => {
       formData.append("synopsis", synopsis);
       formData.append("description", description);
       formData.append("type", "FESTIVAL");
+      if (latitude) formData.append("latitude", latitude);
+      if (longitude) formData.append("longitude", longitude);
       if (file) formData.append("photo", file);
 
       if (editId) {
@@ -293,6 +299,26 @@ useEffect(() => {
               onChange={(e) => setDescription(e.target.value)}
               className="w-full border p-2 rounded mb-4 h-28"
             />
+
+            <label className="block mb-2 text-gray-700">Location (Coordinates)</label>
+            <div className="grid grid-cols-2 gap-2 mb-4">
+              <input
+                type="number"
+                placeholder="Latitude"
+                value={latitude}
+                onChange={(e) => setLatitude(e.target.value)}
+                className="border p-2 rounded"
+                step="any"
+              />
+              <input
+                type="number"
+                placeholder="Longitude"
+                value={longitude}
+                onChange={(e) => setLongitude(e.target.value)}
+                className="border p-2 rounded"
+                step="any"
+              />
+            </div>
 
             <div className="flex justify-end gap-2">
               <button onClick={() => { setOpen(false); resetForm(); }} className="px-3 py-2 bg-gray-300 rounded">Cancel</button>

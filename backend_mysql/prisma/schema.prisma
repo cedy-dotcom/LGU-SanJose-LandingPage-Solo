@@ -68,6 +68,8 @@ model events {
   eventStatus events_eventStatus @default(UPCOMING)
   link        String?
   venue       String
+  latitude    Float?
+  longitude   Float?
   date        DateTime
   createdAt   DateTime           @default(now())
   updatedAt   DateTime           @updatedAt
@@ -91,6 +93,8 @@ model tourism {
   synopsis    String
   description String
   type        tourism_type
+  latitude    Float?
+  longitude   Float?
   featured    Boolean      @default(false)
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
@@ -105,6 +109,19 @@ model executives {
   status    executives_status
   startedAt DateTime?
   endedAT   DateTime?
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+}
+
+model legislative {
+  id        String              @id @default(uuid())
+  fullname  String
+  position  String
+  photo     String?
+  term      String
+  status    legislative_status
+  startedAt DateTime?
+  endedAt   DateTime?
   createdAt DateTime            @default(now())
   updatedAt DateTime            @updatedAt
 }
@@ -129,10 +146,8 @@ model utilitylocation {
   address     String
   latitude    Float
   longitude   Float
-  phone       String?
   email       String?
   website     String?
-  barangay    String?
   photo       String?
   featured    Boolean              @default(false)
   createdAt   DateTime             @default(now())
@@ -190,6 +205,11 @@ enum executives_status {
   PAST
 }
 
+enum legislative_status {
+  CURRENT
+  PAST
+}
+
 enum mayor_status {
   CURRENT
   PAST
@@ -202,5 +222,6 @@ enum utilitylocation_type {
   FIRE_STATION
   POLICE_STATION
   SCHOOL
+  CHURCH
   OTHER
 }

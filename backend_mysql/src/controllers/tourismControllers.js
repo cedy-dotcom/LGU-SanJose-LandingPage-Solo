@@ -4,7 +4,19 @@ import path from "path";
 
 const getTourism = async (req, res) => {
     try {
-        const tourism = await prisma.tourism.findMany();
+        const tourism = await prisma.tourism.findMany({
+            select: {
+              id: true,
+              title: true,
+              photo: true,
+              synopsis: true,
+              description: true,
+              type: true,
+              featured: true,
+              latitude: true,
+              longitude: true,
+            }
+        });
 
         res.json({
             message: "success",
@@ -22,6 +34,17 @@ const getTouristSpot = async (req, res) => {
         const tourist_spot = await prisma.tourism.findMany({
             where: {
                 type: "TOURIST_SPOT"
+            },
+            select: {
+              id: true,
+              title: true,
+              photo: true,
+              synopsis: true,
+              description: true,
+              type: true,
+              featured: true,
+              latitude: true,
+              longitude: true,
             }
         });
 
@@ -44,6 +67,17 @@ const getFestival = async (req, res) => {
         const festival = await prisma.tourism.findMany({
             where: {
                 type: "FESTIVAL"
+            },
+            select: {
+              id: true,
+              title: true,
+              photo: true,
+              synopsis: true,
+              description: true,
+              type: true,
+              featured: true,
+              latitude: true,
+              longitude: true,
             }
         })
 
@@ -62,7 +96,7 @@ const getFestival = async (req, res) => {
 }
 
 const addTourism = async (req, res) => {
-    const { title, synopsis, description, type, featured } = req.body;
+    const { title, synopsis, description, type, featured, latitude, longitude } = req.body;
 
     try {
         if(!title || !synopsis || !description){
@@ -80,7 +114,9 @@ const addTourism = async (req, res) => {
                 synopsis,
                 description,
                 type,
-                featured: featured === "true" || featured === true
+                featured: featured === "true" || featured === true,
+                latitude: latitude ? parseFloat(latitude) : null,
+                longitude: longitude ? parseFloat(longitude) : null
             }
         });
 

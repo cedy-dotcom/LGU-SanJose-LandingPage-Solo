@@ -332,6 +332,18 @@ const { mutate: logout } = useSignout();
                 </NavLink>
               </li>
 
+              <li>
+                <NavLink
+                  to="/Dashboard/CityMap"
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `${dropdownLink} ${isActive ? activeDropdown : ""}`
+                  }
+                >
+                  City Map
+                </NavLink>
+              </li>
+
             </ul>
 
           </li>
@@ -449,6 +461,18 @@ const { mutate: logout } = useSignout();
                   }
                 >
                   Executives
+                </NavLink>
+              </li>
+
+              <li>
+                <NavLink
+                  to="/Dashboard/legislative"
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `${dropdownLink} ${isActive ? activeDropdown : ""}`
+                  }
+                >
+                  Legislative
                 </NavLink>
               </li>
 

@@ -9,6 +9,20 @@ const getEvents = async (req, res) => {
             where: {
                 isArchived: false
             },
+            select: {
+              id: true,
+              title: true,
+              description: true,
+              date: true,
+              endDate: true,
+              venue: true,
+              photo: true,
+              eventStatus: true,
+              category: true,
+              featured: true,
+              latitude: true,
+              longitude: true,
+            },
             orderBy: {
                 date: "asc"
             }
@@ -59,7 +73,7 @@ const getEvents = async (req, res) => {
 };
 
 const addEvents = async (req, res) => {
-    const { title, description, date, venue, eventStatus, category, endDate, link, featured, publishAt } = req.body;
+    const { title, description, date, venue, eventStatus, category, endDate, link, featured, publishAt, latitude, longitude } = req.body;
 
     try {
         if (!title || !date || !venue) {
@@ -86,7 +100,9 @@ const addEvents = async (req, res) => {
                 endDate: endDateObj,
                 link: link || null,
                 featured: featured === "true" || featured === true,
-                publishAt: publishAt ? new Date(publishAt) : null
+                publishAt: publishAt ? new Date(publishAt) : null,
+                latitude: latitude ? parseFloat(latitude) : null,
+                longitude: longitude ? parseFloat(longitude) : null
             }
         });
 
