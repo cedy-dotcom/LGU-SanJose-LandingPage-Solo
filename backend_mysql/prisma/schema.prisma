@@ -13,6 +13,47 @@ model admin {
   password String
 }
 
+model user {
+  id           String           @id @default(uuid())
+  username     String           @unique(map: "User_username_key")
+  password     String
+  reports      reports[]
+  reportComments reportComment[]
+}
+
+model reports {
+  id          String            @id @default(uuid())
+  title       String
+  description String
+  photos      String?           // JSON array of photo paths
+  category    reports_category
+  status      reports_status   @default(PENDING)
+  userId      String
+  user        user             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  comments    reportComment[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([category])
+}
+
+model reportComment {
+  id        String   @id @default(uuid())
+  message   String   @db.Text
+  isAdmin   Boolean  @default(false)
+  reportId  String
+  report    reports  @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  userId    String
+  user      user     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([reportId])
+  @@index([userId])
+  @@index([isAdmin])
+}
+
 model homepage {
   id          String   @id @default(uuid())
   title       String
@@ -202,5 +243,24 @@ enum utilitylocation_type {
   FIRE_STATION
   POLICE_STATION
   SCHOOL
+  OTHER
+}
+
+enum reports_status {
+  PENDING
+  IN_PROGRESS
+  RESOLVED
+}
+
+enum reports_category {
+  INFRASTRUCTURE
+  UTILITIES
+  SANITATION
+  PUBLIC_SAFETY
+  HUMAN_SERVICES
+  ENVIRONMENT
+  TRANSPORTATION
+  GOVERNMENT_SERVICES
+  EMERGENCY
   OTHER
 }

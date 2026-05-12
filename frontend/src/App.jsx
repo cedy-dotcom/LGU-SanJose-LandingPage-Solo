@@ -38,6 +38,7 @@ import NorthOfficials from "./components/Admin/NorthOfficials";
 import RangasOfficials from "./components/Admin/RangasOfficials";
 import PublicRoute from "./components/routes/publicRoutes";
 import ProtectedRoute from "./components/routes/ProtectedRoute";
+import Reports from "./components/Admin/Reports";
 
 
 function App() {
@@ -64,6 +65,7 @@ function App() {
           <Route path="TouristSpots" element={<TouristSpotsAdmin />} />
           <Route path="mayor" element={<MayorAdmin />} />
           <Route path="executives" element={<ExecutivesAdmin />} />
+          <Route path="reports" element={<Reports />} />
           
           <Route path="CentralOfficials" element={<CentralOfficials />} />
           <Route path="GulfOfficials" element={<GulfOfficials />} />
