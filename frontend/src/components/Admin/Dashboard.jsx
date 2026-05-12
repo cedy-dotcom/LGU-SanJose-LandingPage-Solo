@@ -5,7 +5,7 @@ import {
   House,
   MapPinHouse,
   Plane,
-  HandCoins,
+  FileText,
   Info,
   ChevronDown,
   LogOut,
@@ -32,7 +32,6 @@ const { mutate: logout } = useSignout();
   const homepageRef = useRef(null);
   const homeRef = useRef(null);
   const tourismRef = useRef(null);
-  const serviceRef = useRef(null);
   const aboutRef = useRef(null);
 
   useGSAP(() => {
@@ -85,7 +84,6 @@ const { mutate: logout } = useSignout();
   const [homepageOpen, setHomepageOpen] = useState(false);
   const [homeOpen, setHomeOpen] = useState(false);
   const [tourismOpen, setTourismOpen] = useState(false);
-  const [serviceOpen, setServiceOpen] = useState(false);
   const [aboutusOpen, setAboutUsOpen] = useState(false);
 
   // Helper function to check if a sector is active
@@ -360,70 +358,18 @@ const { mutate: logout } = useSignout();
 
           </li>
 
-          {/* Services */}
+          {/* Reports */}
           <li>
-
-            <button
-              onClick={() =>
-                toggleDropdown(serviceOpen, setServiceOpen, serviceRef)
+            <NavLink
+              to="/Dashboard/reports"
+              onClick={onClose}
+              className={({ isActive }) =>
+                `${baseLink} ${hoverGlow} ${isActive ? "bg-primary/10 shadow-[0_0_10px_rgba(59,130,246,0.4)]" : ""}`
               }
-              className={`${baseLink} ${hoverGlow}`}
             >
-              <HandCoins className="size-4 sm:size-5 shrink-0" />
-              <span className="grow text-left truncate">Services</span>
-
-              <ChevronDown
-                size={18}
-                className={`transition-transform duration-300 shrink-0 ${
-                  serviceOpen ? "rotate-180" : ""
-                }`}
-              />
-            </button>
-
-            <ul
-              ref={serviceRef}
-              className="overflow-hidden ml-5 sm:ml-7 space-y-1 sm:space-y-2"
-              style={{ height: 0 }}
-            >
-
-              <li>
-                <NavLink
-                  to=""
-                  className={dropdownLink}
-                >
-                  Online
-                </NavLink>
-              </li>
-
-              <li>
-                <NavLink
-                  to=""
-                  className={dropdownLink}
-                >
-                  Not Online
-                </NavLink>
-              </li>
-
-              <li>
-                <NavLink
-                  to=""
-                  className={dropdownLink}
-                >
-                  Tasks Used During Services
-                </NavLink>
-              </li>
-
-              <li>
-                <NavLink
-                  to=""
-                  className={dropdownLink}
-                >
-                  Evaluation Conclusion
-                </NavLink>
-              </li>
-
-            </ul>
-
+              <FileText className="size-4 sm:size-5 shrink-0" />
+              <span className="grow text-left truncate">Reports</span>
+            </NavLink>
           </li>
 
           {/* About Us */}

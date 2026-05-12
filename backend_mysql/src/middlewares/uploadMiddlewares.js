@@ -21,13 +21,14 @@ const storage = multer.diskStorage({
   }
 });
 
-export const upload = multer({
+const multerInstance = multer({
   storage: storage,
   limits: { fileSize: 10 * 1024 * 1024 }, // 10MB max
-  fileFilter: (req, file, cb) => {
-    if (!file.mimetype.startsWith("image/")) {
-      return cb(new Error("Only image files are allowed"));
-    }
-    cb(null, true);
-  }
 });
+
+export const upload = {
+  single: (fieldName) => multerInstance.single(fieldName),
+  array: (fieldName, maxCount) => multerInstance.array(fieldName, maxCount),
+  // For handling multiple photos with other form fields
+  photosAndFields: () => multerInstance.any(),
+};

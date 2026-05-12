@@ -43,6 +43,7 @@ import RangasOfficials from "./components/Admin/RangasOfficials";
 import PublicRoute from "./components/routes/publicRoutes";
 import ProtectedRoute from "./components/routes/ProtectedRoute";
 import FloatingChatBubble from "./components/FloatingChatBubble";
+import Reports from "./components/Admin/Reports";
 
 
 function App() {
@@ -72,6 +73,7 @@ function App() {
           <Route path="mayor" element={<MayorAdmin />} />
           <Route path="executives" element={<ExecutivesAdmin />} />
           <Route path="legislative" element={<LegislativeAdmin />} />
+          <Route path="reports" element={<Reports />} />
           
           <Route path="CentralOfficials" element={<CentralOfficials />} />
           <Route path="GulfOfficials" element={<GulfOfficials />} />
