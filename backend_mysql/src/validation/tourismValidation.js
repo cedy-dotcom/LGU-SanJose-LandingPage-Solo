@@ -9,4 +9,7 @@ export const tourismSchema = z.object({
     type: z.enum(["TOURIST_SPOT", "FESTIVAL"], {
         error: "Type must be one of: TOURIST_SPOT, FESTIVAL"
     }),
+    latitude: z.string().or(z.number()).optional(),
+    longitude: z.string().or(z.number()).optional(),
+    featured: z.string().or(z.boolean()).optional(),
 });

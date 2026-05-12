@@ -20,21 +20,19 @@ const HomepageAdmin = () => {
   const [notificationType, setNotificationType] = useState("success");
   const [loading, setLoading] = useState(true);
 
-  // Fetch Homepage Data
-  const fetchHomepage = async () => {
-    try {
-      const res = await axiosInstance.get("/homepage");
-      setData(res.data.data);
-      setLoading(false);
-    } catch (error) {
-      console.error("Error fetching homepage:", error);
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
+    const fetchHomepage = async () => {
+      try {
+        const res = await axiosInstance.get("/homepage");
+        setData(res.data.data);
+        setLoading(false);
+      } catch (error) {
+        console.error("Error fetching homepage:", error);
+        setLoading(false);
+      }
+    };
+
     fetchHomepage();
-    // eslint-disable-next-line react-hooks/set-state-in-effect
   }, []);
 
   const resetForm = () => {
@@ -98,7 +96,10 @@ const HomepageAdmin = () => {
       setNotificationType("success");
       resetForm();
       setOpen(false);
-      fetchHomepage();
+      
+      // Refetch data
+      const res = await axiosInstance.get("/homepage");
+      setData(res.data.data);
     } catch (error) {
       console.error(error);
       setNotification("Failed to save!");
@@ -125,7 +126,10 @@ const HomepageAdmin = () => {
       await axiosInstance.delete(`/homepage/delete/${id}`);
       setNotification("Successfully Deleted!");
       setNotificationType("error");
-      fetchHomepage();
+      
+      // Refetch data
+      const res = await axiosInstance.get("/homepage");
+      setData(res.data.data);
     } catch (error) {
       console.error(error);
       setNotification("Failed to delete!");

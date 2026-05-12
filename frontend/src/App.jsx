@@ -31,6 +31,7 @@ import MayorAdmin from "./components/Admin/MayorAdmin";
 import ExecutivesAdmin from "./components/Admin/Executives";
 import LegislativeAdmin from "./components/Admin/Legislative";
 import EventsAdmin from "./components/Admin/EventsAdmin";
+import BlogAdmin from "./components/Admin/BlogAdmin";
 import CentralPublicOfficials from "./components/Sector/CentralOfficials";
 import GulfPublicOfficials from "./components/Sector/GulfOfficials";
 import NorthPublicOfficials from "./components/Sector/NorthOfficials";
@@ -41,6 +42,7 @@ import NorthOfficials from "./components/Admin/NorthOfficials";
 import RangasOfficials from "./components/Admin/RangasOfficials";
 import PublicRoute from "./components/routes/publicRoutes";
 import ProtectedRoute from "./components/routes/ProtectedRoute";
+import FloatingChatBubble from "./components/FloatingChatBubble";
 
 
 function App() {
@@ -59,6 +61,7 @@ function App() {
         <Route path="/Dashboard" element={<ProtectedRoute><AdminLayout /></ProtectedRoute>}>
           <Route path="hero" element={<HomepageAdmin />} />
           <Route path="events" element={<EventsAdmin />} />
+          <Route path="blog" element={<BlogAdmin />} />
           <Route path="central-sector" element={<CentralSectorAdmin />} />
           <Route path="gulf-sector" element={<GulfSectorAdmin />} />
           <Route path="north-sector" element={<NorthSectorAdmin />} />
@@ -107,6 +110,7 @@ function App() {
                 <Route path="/RangasSector/RangasOfficials/:barangayId" element={<RangasPublicOfficials/>} />
               </Routes>
               <Footer />
+              <FloatingChatBubble />
             </>
           }
         />

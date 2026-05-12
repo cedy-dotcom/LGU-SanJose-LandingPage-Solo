@@ -22,6 +22,7 @@ const getEvents = async (req, res) => {
               featured: true,
               latitude: true,
               longitude: true,
+              removeAt: true,
             },
             orderBy: {
                 date: "asc"
@@ -73,7 +74,7 @@ const getEvents = async (req, res) => {
 };
 
 const addEvents = async (req, res) => {
-    const { title, description, date, venue, eventStatus, category, endDate, link, featured, publishAt, latitude, longitude } = req.body;
+    const { title, description, date, venue, eventStatus, category, endDate, link, featured, publishAt, removeAt, latitude, longitude } = req.body;
 
     try {
         if (!title || !date || !venue) {
@@ -101,6 +102,7 @@ const addEvents = async (req, res) => {
                 link: link || null,
                 featured: featured === "true" || featured === true,
                 publishAt: publishAt ? new Date(publishAt) : null,
+                removeAt: removeAt ? new Date(removeAt) : null,
                 latitude: latitude ? parseFloat(latitude) : null,
                 longitude: longitude ? parseFloat(longitude) : null
             }
@@ -184,13 +186,14 @@ const updateEvents = async (req, res) => {
         if (updateData.category === "") updateData.category = null;
         if (updateData.link === "") updateData.link = null;
         if (updateData.publishAt === "") updateData.publishAt = null;
+        if (updateData.removeAt === "") updateData.removeAt = null;
 
         // Convert date strings to Date objects if provided
         if (updateData.date) {
             updateData.date = new Date(updateData.date);
         }
 
-        // Auto-set endDate to match date if empty
+               // Auto-set endDate to match date if empty
         if (updateData.endDate === "" || !updateData.endDate) {
             updateData.endDate = updateData.date || existingEvents.date;
         } else {
@@ -199,6 +202,10 @@ const updateEvents = async (req, res) => {
 
         if (updateData.publishAt) {
             updateData.publishAt = new Date(updateData.publishAt);
+        }
+
+        if (updateData.removeAt) {
+            updateData.removeAt = new Date(updateData.removeAt);
         }
 
         // Convert featured string to boolean

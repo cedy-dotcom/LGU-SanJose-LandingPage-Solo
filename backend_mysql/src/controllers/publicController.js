@@ -101,10 +101,6 @@ const getTouristSpot = async (req, res) => {
             }
         });
 
-        if (tourist_spot.length === 0){
-            return res.status(404).json({message: "No tourist Spot found"});
-        }
-
         res.json({
             message: "success",
             data: tourist_spot
@@ -133,10 +129,6 @@ const getFestival = async (req, res) => {
               longitude: true,
             }
         })
-
-        if(festival.length === 0){
-            return res.status(404).json({message: "No Festival Found"});
-        }
 
         res.json({
             message: "success",
@@ -398,6 +390,7 @@ const getEvents = async (req, res) => {
               publishAt: true,
               latitude: true,
               longitude: true,
+              removeAt: true,
             },
             orderBy: {
                 date: "asc"

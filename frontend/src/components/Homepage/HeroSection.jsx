@@ -10,25 +10,31 @@ import { getImageUrl } from "../../lib/imagehelper.js";
 import EventsCarousel from "./Events";
 import ServicesHeroSection from "./ServicesHeroSection";
 import MissionVision from "./MissionVision";
+import Blog from "./Blog";
 
 function HeroSection() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [slides, setSlides] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Fetch featured tourism and barangay items for hero carousel
+  // Fetch featured tourism, barangay, and homepage items for hero carousel
   useEffect(() => {
     const fetchHomepage = async () => {
       try {
         // Fetch featured tourism items
-        const tourismRes = await axiosInstance.get("/public/tourism/tourist-spots");
-        const tourismSlides = (tourismRes.data.data || [])
-          .filter(item => item.featured === true)
-          .map((item) => ({
-            img: item.photo ? getImageUrl(item.photo) : "src/assets/test.jpg",
-            title: item.title,
-            desc: item.synopsis,
-          }));
+        let tourismSlides = [];
+        try {
+          const tourismRes = await axiosInstance.get("/public/tourism/tourist-spots");
+          tourismSlides = (tourismRes.data.data || [])
+            .filter(item => item.featured === true)
+            .map((item) => ({
+              img: item.photo ? getImageUrl(item.photo) : "src/assets/test.jpg",
+              title: item.title,
+              desc: item.synopsis,
+            }));
+        } catch (err) {
+          console.error("Error fetching tourism items:", err);
+        }
 
         // Fetch featured barangay items from all sectors
         const sectors = ["central", "gulf", "north", "rangas"];
@@ -50,12 +56,25 @@ function HeroSection() {
           }
         }
 
-        // Combine tourism and barangay featured items
-        const allSlides = [...tourismSlides, ...barangaySlides];
+        // Fetch homepage data
+        let homepageSlides = [];
+        try {
+          const homepageRes = await axiosInstance.get("/public/homepage");
+          homepageSlides = (homepageRes.data.data || []).map((item) => ({
+            img: item.photo ? getImageUrl(item.photo) : "src/assets/test.jpg",
+            title: item.title,
+            desc: item.description,
+          }));
+        } catch (err) {
+          console.error("Error fetching homepage items:", err);
+        }
+
+        // Combine tourism, barangay, and homepage items
+        const allSlides = [...tourismSlides, ...barangaySlides, ...homepageSlides];
         setSlides(allSlides.length > 0 ? allSlides : []);
         setLoading(false);
       } catch (error) {
-        console.error("Error fetching homepage items:", error);
+        console.error("Error fetching carousel items:", error);
         setLoading(false);
       }
     };
@@ -128,6 +147,7 @@ function HeroSection() {
       <EventsCarousel/>
       <ServicesHeroSection />
       <MissionVision />
+      <Blog/>
     </>
   );
 }

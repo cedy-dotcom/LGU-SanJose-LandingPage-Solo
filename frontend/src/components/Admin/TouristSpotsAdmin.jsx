@@ -4,6 +4,8 @@ import { getImageUrl } from "../../lib/imagehelper.js";
 
 const TouristSpotsAdmin = () => {
   const [open, setOpen] = useState(false);
+  const [step, setStep] = useState(1);
+  const [viewMode, setViewMode] = useState(false);
 
   const [title, setTitle] = useState("");
   const [synopsis, setSynopsis] = useState("");
@@ -52,6 +54,8 @@ const TouristSpotsAdmin = () => {
     setPreview(null);
     setFileName("");
     setEditId(null);
+    setStep(1);
+    setViewMode(false);
   };
 
   // Image handling
@@ -96,8 +100,8 @@ const TouristSpotsAdmin = () => {
       formData.append("description", description);
       formData.append("type", "TOURIST_SPOT");
       formData.append("featured", featured ? "true" : "false");
-      if (latitude) formData.append("latitude", latitude);
-      if (longitude) formData.append("longitude", longitude);
+      if (latitude) formData.append("latitude", parseFloat(latitude));
+      if (longitude) formData.append("longitude", parseFloat(longitude));
       if (file) formData.append("photo", file);
 
       if (editId) {
@@ -125,14 +129,33 @@ const TouristSpotsAdmin = () => {
     setTimeout(() => setNotification(""), 3000);
   };
 
+  // View
+  const handleView = (spot) => {
+    setTitle(spot.title);
+    setSynopsis(spot.synopsis);
+    setDescription(spot.description);
+    setFeatured(spot.featured || false);
+    setLatitude(spot.latitude || "");
+    setLongitude(spot.longitude || "");
+    setPreview(getImageUrl(spot.photo));
+    setEditId(spot.id);
+    setViewMode(true);
+    setStep(2);
+    setOpen(true);
+  };
+
   // Edit
   const handleEdit = (spot) => {
     setTitle(spot.title);
     setSynopsis(spot.synopsis);
     setDescription(spot.description);
     setFeatured(spot.featured || false);
+    setLatitude(spot.latitude || "");
+    setLongitude(spot.longitude || "");
     setPreview(getImageUrl(spot.photo));
     setEditId(spot.id);
+    setViewMode(false);
+    setStep(1);
     setOpen(true);
   };
 
@@ -183,10 +206,9 @@ const TouristSpotsAdmin = () => {
         <table className="w-full border">
           <thead className="bg-base-200 sticky top-0">
             <tr>
-              <th className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Image</th>
               <th className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Title</th>
+              <th className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Image</th>
               <th className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Synopsis</th>
-              <th className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Description</th>
               <th className="p-2 sm:p-3 md:p-4 border text-center text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Featured</th>
               <th className="p-2 sm:p-3 md:p-4 border text-center text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Actions</th>
             </tr>
@@ -194,13 +216,14 @@ const TouristSpotsAdmin = () => {
           <tbody>
             {data.length === 0 ? (
               <tr>
-                <td colSpan="6" className="text-center p-4 text-gray-500 text-xs sm:text-sm">
+                <td colSpan="5" className="text-center p-4 text-gray-500 text-xs sm:text-sm">
                   No tourist spots yet
                 </td>
               </tr>
             ) : (
               data.map((item) => (
                 <tr key={item.id} className="hover:bg-gray-50 transition">
+                  <td className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base">{item.title}</td>
                   <td className="p-2 sm:p-3 md:p-4 border">
                     {item.photo && (
                       <img
@@ -210,9 +233,7 @@ const TouristSpotsAdmin = () => {
                       />
                     )}
                   </td>
-                  <td className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base">{item.title}</td>
-                  <td className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base whitespace-normal line-clamp-2">{item.synopsis}</td>
-                  <td className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base whitespace-normal line-clamp-2">{item.description}</td>
+                  <td className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base truncate max-w-xs">{item.synopsis}</td>
                   <td className="p-2 sm:p-3 md:p-4 border text-center text-xs sm:text-sm md:text-base">
                     {item.featured ? (
                       <span className="inline-block bg-green-100 text-green-700 px-2 sm:px-3 py-1 rounded-full text-xs font-semibold">✓</span>
@@ -222,6 +243,12 @@ const TouristSpotsAdmin = () => {
                   </td>
                   <td className="p-2 sm:p-3 md:p-4 border">
                     <div className="flex flex-col gap-1">
+                      <button
+                        onClick={() => handleView(item)}
+                        className="w-full sm:w-auto bg-blue-500 hover:bg-blue-600 text-white px-2 sm:px-3 py-1 rounded text-xs md:text-sm transition"
+                      >
+                        View
+                      </button>
                       <button
                         onClick={() => handleEdit(item)}
                         className="w-full sm:w-auto bg-yellow-500 hover:bg-yellow-600 text-white px-2 sm:px-3 py-1 rounded text-xs md:text-sm transition"
@@ -245,13 +272,15 @@ const TouristSpotsAdmin = () => {
 
       {/* MODAL */}
       {open && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center">
-          <div className="bg-white w-96 p-6 rounded-lg shadow">
-            <h2 className="text-lg font-semibold mb-4">
-              {editId ? "Edit Tourist Spot" : "Add Tourist Spot"}
-            </h2>
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-40">
+          <div className={`bg-white max-h-[90vh] overflow-y-auto p-4 md:p-6 rounded-lg shadow ${
+            viewMode ? "w-full sm:w-2xl" : "w-full sm:w-96"
+          }`}>
+            {step === 1 && !viewMode && (
+              <>
+                <h2 className="text-lg md:text-xl font-semibold mb-4">{editId ? "Edit Tourist Spot" : "Add Tourist Spot"}</h2>
 
-            {/* IMAGE UPLOAD */}
+                {/* IMAGE UPLOAD */}
             <div className="mb-4">
               <label className="text-sm font-medium block mb-2">Upload Image</label>
               <div
@@ -342,9 +371,70 @@ const TouristSpotsAdmin = () => {
             </div>
 
             <div className="flex justify-end gap-2">
-              <button onClick={() => { setOpen(false); resetForm(); }} className="px-3 py-2 bg-gray-300 rounded">Cancel</button>
-              <button onClick={handleSave} className="px-3 py-2 bg-green-600 text-white rounded">Save</button>
+              <button onClick={() => { setOpen(false); resetForm(); }} className="px-3 py-2 bg-gray-300 rounded text-sm">Cancel</button>
+              <button onClick={handleSave} className="px-3 py-2 bg-green-600 text-white rounded text-sm">Save</button>
             </div>
+              </>
+            )}
+
+            {step === 2 && viewMode && (
+              <>
+                <h2 className="text-lg md:text-xl font-semibold mb-4">View Details</h2>
+
+                {/* Image Preview */}
+                {preview && (
+                  <div className="mb-4">
+                    <label className="text-xs md:text-sm font-medium block mb-2">Image</label>
+                    <img src={preview} alt="preview" className="w-full h-40 md:h-52 object-cover rounded-lg" />
+                  </div>
+                )}
+
+                <div className="space-y-3 mb-4">
+                  <div>
+                    <label className="text-xs font-bold text-gray-600 uppercase">Title</label>
+                    <p className="text-sm text-gray-800 bg-gray-50 p-2 rounded">{title || "N/A"}</p>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-bold text-gray-600 uppercase">Synopsis</label>
+                    <p className="text-sm text-gray-800 bg-gray-50 p-2 rounded">{synopsis || "N/A"}</p>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-bold text-gray-600 uppercase">Description</label>
+                    <div className="text-sm text-gray-800 bg-gray-50 p-2 rounded max-h-32 overflow-y-auto">
+                      {description || "N/A"}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-xs font-bold text-gray-600 uppercase">Latitude</label>
+                      <p className="text-sm text-gray-800 bg-gray-50 p-2 rounded">{latitude || "N/A"}</p>
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-gray-600 uppercase">Longitude</label>
+                      <p className="text-sm text-gray-800 bg-gray-50 p-2 rounded">{longitude || "N/A"}</p>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-bold text-gray-600 uppercase">Featured</label>
+                    <p className="text-sm text-gray-800 bg-gray-50 p-2 rounded">
+                      {featured ? (
+                        <span className="inline-block bg-green-100 text-green-700 px-2 py-1 rounded text-xs font-semibold">Yes</span>
+                      ) : (
+                        <span className="inline-block bg-gray-200 text-gray-700 px-2 py-1 rounded text-xs">No</span>
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-col-reverse sm:flex-row justify-end gap-2">
+                  <button onClick={() => { setOpen(false); resetForm(); }} className="px-3 py-2 bg-gray-300 rounded text-sm">Close</button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}

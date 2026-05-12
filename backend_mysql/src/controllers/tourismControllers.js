@@ -192,6 +192,14 @@ const updateTourism = async (req, res) => {
             updateData.featured = updateData.featured === "true" || updateData.featured === true;
         }
 
+        // Convert latitude and longitude to floats
+        if (updateData.latitude) {
+            updateData.latitude = parseFloat(updateData.latitude);
+        }
+        if (updateData.longitude) {
+            updateData.longitude = parseFloat(updateData.longitude);
+        }
+
         if (updateData.startedAt) {
             updateData.startedAt = new Date(updateData.startedAt); // ✅ convert to Date
         }

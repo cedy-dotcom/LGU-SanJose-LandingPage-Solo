@@ -79,6 +79,7 @@ model events {
   isArchived  Boolean            @default(false)
   photo       String?
   publishAt   DateTime?
+  removeAt    DateTime?
 
   @@index([date])
   @@index([eventStatus])
@@ -223,5 +224,7 @@ enum utilitylocation_type {
   POLICE_STATION
   SCHOOL
   CHURCH
+  GAS_STATION
+  RESTAURANT
   OTHER
 }

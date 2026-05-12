@@ -96,12 +96,6 @@ function Login() {
             <i className="fa-solid fa-lock absolute right-4 top-1/2 -translate-y-1/2 text-white/70"></i>
           </div>
 
-          <div className="text-right text-xs sm:text-sm">
-            <a href="#" className="hover:underline text-white/80">
-              Forgot password?
-            </a>
-          </div>
-
           <button
             type="submit"
             className="w-full py-2.5 sm:py-3 

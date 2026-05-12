@@ -16,7 +16,7 @@ const router = express.Router();
 router.post("/", upload.single("photo"), validate(utilityLocationSchema), createUtilityLocation);
 router.get("/", getUtilityLocations);
 router.get("/:id", getUtilityLocation);
-router.put("/:id", upload.single("photo"), validate(utilityLocationSchema), updateUtilityLocation);
+router.patch("/:id", upload.single("photo"), validate(utilityLocationSchema), updateUtilityLocation);
 router.delete("/:id", deleteUtilityLocation);
 
 export default router;

@@ -25,12 +25,15 @@ const EventsCarousel = () => {
       
       // Filter for upcoming, ongoing, and recently completed events for carousel
       const now = new Date();
-      const ONE_HOUR = 60 * 60 * 1000; // 1 hour in milliseconds
       
       const carouselEvents = allEventsData
         .filter(event => {
           const eventStart = new Date(event.date);
           const eventEnd = new Date(event.endDate);
+          const removeAtTime = event.removeAt ? new Date(event.removeAt) : null;
+          
+          // Hide if removeAt has passed
+          if (removeAtTime && now >= removeAtTime) return false;
           
           // Show UPCOMING events (start date is in future)
           if (eventStart >= now) return true;
@@ -38,8 +41,8 @@ const EventsCarousel = () => {
           // Show ONGOING events (started but not ended)
           if (eventStart < now && eventEnd > now) return true;
           
-          // Show COMPLETED events with 1-hour buffer (ended within last hour)
-          if (eventEnd <= now && (now - eventEnd) <= ONE_HOUR) return true;
+          // Show COMPLETED events (if not removed by removeAt)
+          if (eventEnd <= now && (!removeAtTime || now < removeAtTime)) return true;
           
           return false;
         })

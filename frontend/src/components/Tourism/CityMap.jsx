@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { MapContainer, TileLayer, Marker, Popup, Tooltip, useMap } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Popup, Tooltip, useMap, Polyline } from "react-leaflet";
 import { axiosInstance } from "../../lib/axios.js";
 import { getImageUrl } from "../../lib/imagehelper.js";
 import { X } from "lucide-react";
@@ -31,6 +31,10 @@ const iconConfigs = {
     color: "#F59E0B",
     icon: "📅",
   },
+  user: {
+    color: "#3B82F6",
+    icon: "👤",
+  },
   BANK: {
     color: "#8B5CF6",
     icon: "🏦",
@@ -59,6 +63,34 @@ const iconConfigs = {
     color: "#A855F7",
     icon: "⛪",
   },
+  RESTAURANT: {
+    color: "#DC2626",
+    icon: "🍽️",
+  },
+  GAS_STATION: {
+    color: "#F59E0B",
+    icon: "⛽",
+  },
+  CEMETERY: {
+    color: "#6366F1",
+    icon: "⛪",
+  },
+  PHARMACY: {
+    color: "#14B8A6",
+    icon: "💊",
+  },
+  MARKET: {
+    color: "#F97316",
+    icon: "🛒",
+  },
+  LIBRARY: {
+    color: "#8B5CF6",
+    icon: "📚",
+  },
+  PARK: {
+    color: "#22C55E",
+    icon: "🌳",
+  },
   OTHER: {
     color: "#6B7280",
     icon: "📍",
@@ -85,10 +117,90 @@ const createCustomIcon = (type, size = 32) => {
       cursor: pointer;
     ">${config.icon}</div>`,
     iconSize: [size, size],
-    iconAnchor: [size / 2, size / 2],
-    popupAnchor: [0, -size / 2],
+    iconAnchor: [size / 2, size],
+    popupAnchor: [0, -size],
   });
 };
+
+// User Location Tracker Component
+function UserLocationTracker() {
+  const map = useMap();
+  const [tracking, setTracking] = useState(false);
+  const [isTracking, setIsTracking] = useState(false);
+  const markerRef = useRef(null);
+
+  const handleTrackMe = () => {
+    if (isTracking) {
+      // Turn off tracking - remove marker
+      if (markerRef.current) {
+        map.removeLayer(markerRef.current);
+        markerRef.current = null;
+      }
+      setIsTracking(false);
+      return;
+    }
+
+    // Turn on tracking
+    if (!navigator.geolocation) {
+      alert("Geolocation is not supported by your browser");
+      return;
+    }
+
+    setTracking(true);
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+
+        // Remove old marker if exists
+        if (markerRef.current) {
+          map.removeLayer(markerRef.current);
+        }
+
+        // Create user location marker using custom icon
+        const userIcon = createCustomIcon("user", 40);
+
+        const marker = L.marker([latitude, longitude], { icon: userIcon })
+          .bindPopup("<div className='font-semibold text-sm'>Your Location</div>")
+          .addTo(map);
+
+        markerRef.current = marker;
+
+        // Animate to user location
+        map.setView([latitude, longitude], 15, {
+          animate: true,
+          duration: 0.8,
+        });
+
+        setTracking(false);
+        setIsTracking(true);
+      },
+      (error) => {
+        console.error("Error getting geolocation:", error);
+        setTracking(false);
+        alert("Unable to get your location. Please enable location services.");
+      },
+      { enableHighAccuracy: true }
+    );
+  };
+
+  return (
+    <button
+      onClick={handleTrackMe}
+      disabled={tracking}
+      className={`absolute bottom-16 right-4 p-2 px-3 rounded-lg shadow-lg hover:shadow-xl transition-all z-9999 text-lg font-semibold border ${
+        tracking 
+          ? "opacity-50 cursor-not-allowed bg-gray-300 border-gray-400" 
+          : isTracking 
+          ? "bg-blue-600 text-white border-blue-700 hover:bg-blue-700" 
+          : "bg-white text-gray-800 border-gray-300 hover:bg-gray-50"
+      }`}
+      title={isTracking ? "Turn off location tracking" : "Track my location"}
+    >
+      {tracking ? "⏳" : isTracking ? "✕" : "👤"}
+    </button>
+  );
+}
 
 // Map Layer Switcher Component
 function MapLayerSwitcher({ satelliteMode, setSatelliteMode }) {
@@ -129,6 +241,60 @@ function MapLayerSwitcher({ satelliteMode, setSatelliteMode }) {
     >
       {satelliteMode ? "🗺️ Standard" : "🛰️ Satellite"}
     </button>
+  );
+}
+
+// Clear Navigation Button Component
+function ClearNavigationButton({ navigationRoute, onClear }) {
+  if (!navigationRoute) return null;
+
+  return (
+    <button
+      onClick={onClear}
+      className="absolute bottom-28 right-4 bg-red-500 text-white p-2 px-3 rounded-lg shadow-lg hover:shadow-xl hover:bg-red-600 transition-all z-9999 text-sm font-semibold border border-red-600"
+      title="Clear navigation"
+    >
+      ✕ Clear Route
+    </button>
+  );
+}
+
+// Route Preference Button Component
+function RoutePreferenceButton({ navigationRoute, routePreference, setRoutePreference }) {
+  const [showMenu, setShowMenu] = useState(false);
+
+  if (!navigationRoute) return null;
+
+  return (
+    <div className="absolute bottom-40 right-4 z-9999">
+      <button
+        onClick={() => setShowMenu(!showMenu)}
+        className="bg-white p-2 px-3 rounded-lg shadow-lg hover:shadow-xl transition-all text-sm font-semibold border border-gray-300 hover:bg-gray-50"
+        title="Route preference"
+      >
+        🛣️ Route
+      </button>
+
+      {showMenu && (
+        <div className="absolute bottom-full right-0 mb-2 bg-white border border-gray-300 rounded-lg shadow-lg w-48 overflow-hidden">
+          {/* Route Preference Options */}
+          <div className="p-2">
+            <label className="block text-xs font-semibold text-gray-700 mb-2">Route Type:</label>
+            <select
+              value={routePreference}
+              onChange={(e) => {
+                setRoutePreference(e.target.value);
+                setShowMenu(false);
+              }}
+              className="w-full px-2 py-1.5 border border-gray-300 rounded text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="shortest">Shortest Route</option>
+              <option value="mainroads">Main Roads First</option>
+            </select>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -197,6 +363,36 @@ function MapResizer({ sidebarOpen }) {
   return null;
 }
 
+// Route Navigation Component - Shows user location and draws route polyline
+function RouteNavigation({ navigationRoute, navigationUserLocation }) {
+  return (
+    <>
+      {/* Draw red polyline route */}
+      {navigationRoute && navigationRoute.length >= 2 && (
+        <Polyline
+          positions={navigationRoute}
+          color="#EF4444"
+          weight={4}
+          opacity={0.8}
+          dashArray="5, 5"
+        />
+      )}
+      
+      {/* Show user location marker during navigation */}
+      {navigationUserLocation && (
+        <Marker
+          position={[navigationUserLocation.latitude, navigationUserLocation.longitude]}
+          icon={createCustomIcon("user", 40)}
+        >
+          <Popup>
+            <div className="font-semibold text-sm">Your Location</div>
+          </Popup>
+        </Marker>
+      )}
+    </>
+  );
+}
+
 function CityMap() {
   const [mapData, setMapData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -208,6 +404,10 @@ function CityMap() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [filteredData, setFilteredData] = useState(null);
   const [satelliteMode, setSatelliteMode] = useState(false);
+  const [navigationRoute, setNavigationRoute] = useState(null);
+  const [navigationUserLocation, setNavigationUserLocation] = useState(null);
+  const [routeLoading, setRouteLoading] = useState(false);
+  const [routePreference, setRoutePreference] = useState("shortest"); // shortest, mainroads
   const sectionRef = useRef(null);
 
   // Scroll to section on mount
@@ -268,6 +468,49 @@ function CityMap() {
     setSelectedMarker(null);
   }, [selectedCategory, mapData]);
 
+  // Re-fetch route when preference changes during active navigation
+  useEffect(() => {
+    if (!navigationUserLocation || !selectedMarker) return;
+
+    const refetchRoute = async () => {
+      const { latitude, longitude } = navigationUserLocation;
+      const { latitude: destLat, longitude: destLng } = selectedMarker;
+
+      try {
+        let osrmUrl;
+
+        if (routePreference === "shortest") {
+          // Fetch shortest/direct route
+          osrmUrl = `https://router.project-osrm.org/route/v1/driving/${longitude},${latitude};${destLng},${destLat}?overview=full&geometries=geojson&steps=true`;
+        } else if (routePreference === "mainroads") {
+          // Fetch route via waypoint to force alternative path
+          const midLat = (latitude + destLat) / 2;
+          const midLng = (longitude + destLng) / 2;
+          const offsetLat = midLat + 0.005;
+          
+          osrmUrl = `https://router.project-osrm.org/route/v1/driving/${longitude},${latitude};${midLng},${offsetLat};${destLng},${destLat}?overview=full&geometries=geojson&steps=true`;
+        }
+
+        const response = await fetch(osrmUrl);
+        const data = await response.json();
+
+        if (data.routes && data.routes.length > 0) {
+          const route = data.routes[0];
+          const coordinates = route.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+          const distance = (route.distance / 1000).toFixed(2);
+          const duration = Math.round(route.duration / 60);
+
+          setNavigationRoute(coordinates);
+          console.log(`Route updated: ${distance}km, ${duration}min (${routePreference})`);
+        }
+      } catch (error) {
+        console.error("Error refetching route:", error);
+      }
+    };
+
+    refetchRoute();
+  }, [routePreference, navigationUserLocation, selectedMarker]);
+
   // Handle Search
   const handleSearch = async (e) => {
     const value = e.target.value;
@@ -286,6 +529,90 @@ function CityMap() {
     } catch (error) {
       console.error("Error searching:", error);
     }
+  };
+
+  // Handle Navigate - Get user location and create route via OSRM
+  const handleNavigate = (destination) => {
+    if (!navigator.geolocation) {
+      alert("Geolocation is not supported by your browser");
+      return;
+    }
+
+    setRouteLoading(true);
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+
+        // Store user location
+        setNavigationUserLocation({
+          latitude,
+          longitude,
+        });
+
+        // Fetch route from OSRM (Open Source Routing Machine)
+        if (destination.latitude && destination.longitude) {
+          try {
+            // OSRM API expects longitude first, then latitude
+            let osrmUrl;
+
+            if (routePreference === "shortest") {
+              // Fetch shortest/direct route
+              osrmUrl = `https://router.project-osrm.org/route/v1/driving/${longitude},${latitude};${destination.longitude},${destination.latitude}?overview=full&geometries=geojson&steps=true`;
+            } else if (routePreference === "mainroads") {
+              // Fetch route via waypoint to force alternative path (usually main roads)
+              const midLat = (latitude + destination.latitude) / 2;
+              const midLng = (longitude + destination.longitude) / 2;
+              const offsetLat = midLat + 0.005; // Small offset to force different route
+              
+              osrmUrl = `https://router.project-osrm.org/route/v1/driving/${longitude},${latitude};${midLng},${offsetLat};${destination.longitude},${destination.latitude}?overview=full&geometries=geojson&steps=true`;
+            }
+
+            const response = await fetch(osrmUrl);
+            const data = await response.json();
+
+            if (data.routes && data.routes.length > 0) {
+              // Get the first route from the response
+              const route = data.routes[0];
+              const coordinates = route.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+              const distance = (route.distance / 1000).toFixed(2); // km
+              const duration = Math.round(route.duration / 60); // minutes
+
+              setNavigationRoute(coordinates);
+
+              console.log(`Route: ${distance}km, ${duration}min (${routePreference})`);
+            } else {
+              throw new Error("No route found");
+            }
+          } catch (error) {
+            console.error("Error fetching OSRM route:", error);
+            // Fallback to straight line if OSRM fails
+            const straightRoute = [
+              [latitude, longitude],
+              [destination.latitude, destination.longitude],
+            ];
+            setNavigationRoute(straightRoute);
+            alert("Could not fetch optimal route. Showing direct path.");
+          }
+        }
+
+        // Close sidebar after navigation starts
+        setSidebarOpen(false);
+        setRouteLoading(false);
+      },
+      (error) => {
+        console.error("Error getting geolocation:", error);
+        setRouteLoading(false);
+        alert("Unable to get your location. Please enable location services.");
+      },
+      { enableHighAccuracy: true }
+    );
+  };
+
+  // Clear navigation route
+  const clearNavigation = () => {
+    setNavigationRoute(null);
+    setNavigationUserLocation(null);
   };
 
   // Get all locations flattened for sidebar
@@ -317,7 +644,10 @@ function CityMap() {
           />
           <BoundaryLayer />
           <MapController selectedMarker={selectedMarker} />
+          <UserLocationTracker />
+          <RouteNavigation navigationRoute={navigationRoute} navigationUserLocation={navigationUserLocation} />
           <MapLayerSwitcher satelliteMode={satelliteMode} setSatelliteMode={setSatelliteMode} />
+          <ClearNavigationButton navigationRoute={navigationRoute} onClear={clearNavigation} />
         </MapContainer>
 
         {/* Loading Overlay */}
@@ -410,6 +740,13 @@ function CityMap() {
                 { id: "POLICE_STATION", label: "Police" },
                 { id: "SCHOOL", label: "School" },
                 { id: "CHURCH", label: "Church" },
+                { id: "RESTAURANT", label: "Restaurant" },
+                { id: "GAS_STATION", label: "Gas Station" },
+                { id: "PHARMACY", label: "Pharmacy" },
+                { id: "CEMETERY", label: "Cemetery" },
+                { id: "MARKET", label: "Market" },
+                { id: "LIBRARY", label: "Library" },
+                { id: "PARK", label: "Park" },
               ].map((cat) => (
                 <button
                   key={cat.id}
@@ -521,12 +858,18 @@ function CityMap() {
                   <button className="flex-1 bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600 transition-all text-sm font-semibold">
                     Details
                   </button>
-                  <button className={`flex-1 py-2 rounded-lg transition-all text-sm font-semibold ${
-                    !satelliteMode
-                      ? "bg-gray-700 text-gray-200 hover:bg-gray-600"
-                      : "bg-gray-200 text-gray-800 hover:bg-gray-300"
-                  }`}>
-                    Directions
+                  <button 
+                    onClick={() => handleNavigate(selectedMarker)}
+                    disabled={routeLoading}
+                    className={`flex-1 py-2 rounded-lg transition-all text-sm font-semibold ${
+                      routeLoading
+                        ? "opacity-50 cursor-not-allowed bg-gray-400 text-white"
+                        : !satelliteMode
+                        ? "bg-gray-700 text-gray-200 hover:bg-gray-600"
+                        : "bg-gray-200 text-gray-800 hover:bg-gray-300"
+                    }`}
+                  >
+                    {routeLoading ? "⏳ Routing..." : "Navigate"}
                   </button>
                 </div>
               </div>
@@ -619,8 +962,24 @@ function CityMap() {
           {/* Map Resizer - Recalculates size when sidebar changes */}
           <MapResizer sidebarOpen={sidebarOpen} />
           
+          {/* User Location Tracker */}
+          <UserLocationTracker />
+          
+          {/* Route Navigation - Shows user location and draws polyline */}
+          <RouteNavigation navigationRoute={navigationRoute} navigationUserLocation={navigationUserLocation} />
+          
           {/* Map Layer Switcher */}
           <MapLayerSwitcher satelliteMode={satelliteMode} setSatelliteMode={setSatelliteMode} />
+          
+          {/* Route Preference Button */}
+          <RoutePreferenceButton 
+            navigationRoute={navigationRoute} 
+            routePreference={routePreference}
+            setRoutePreference={setRoutePreference}
+          />
+          
+          {/* Clear Navigation Button */}
+          <ClearNavigationButton navigationRoute={navigationRoute} onClear={clearNavigation} />
           
           {/* Boundary Layer - Always shown */}
           <BoundaryLayer />

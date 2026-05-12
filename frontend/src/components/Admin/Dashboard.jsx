@@ -208,6 +208,18 @@ const { mutate: logout } = useSignout();
                 </NavLink>
               </li>
 
+              <li>
+                <NavLink
+                  to="/Dashboard/blog"
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `${dropdownLink} ${isActive ? activeDropdown : ""}`
+                  }
+                >
+                  Blog
+                </NavLink>
+              </li>
+
             </ul>
 
           </li>

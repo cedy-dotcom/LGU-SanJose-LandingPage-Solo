@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { axiosInstance } from "../../lib/axios.js";
 import { getImageUrl } from "../../lib/imagehelper.js";
+import { EVENT_CATEGORIES } from "../../constants/eventConstants.js";
 
 const EventsAdmin = () => {
   const [open, setOpen] = useState(false);
@@ -15,6 +16,7 @@ const EventsAdmin = () => {
   const [featured, setFeatured] = useState(false);
   const [link, setLink] = useState("");
   const [publishAt, setPublishAt] = useState("");
+  const [removeAt, setRemoveAt] = useState("");
   const [latitude, setLatitude] = useState("");
   const [longitude, setLongitude] = useState("");
 
@@ -76,6 +78,7 @@ const EventsAdmin = () => {
     setFeatured(false);
     setLink("");
     setPublishAt("");
+    setRemoveAt("");
     setLatitude("");
     setLongitude("");
     setFile(null);
@@ -159,6 +162,16 @@ const EventsAdmin = () => {
       const utcDate = toUTCISOString(date);
       const utcEndDate = toUTCISOString(endDate);
       const utcPublishAt = publishAt ? toUTCISOString(publishAt) : "";
+      
+      // Auto-calculate removeAt to 1 day after endDate if not provided
+      let utcRemoveAt = "";
+      if (removeAt) {
+        utcRemoveAt = toUTCISOString(removeAt);
+      } else {
+        const endDateObj = new Date(endDate);
+        endDateObj.setDate(endDateObj.getDate() + 1);
+        utcRemoveAt = toUTCISOString(endDateObj.toISOString().split('T')[0]);
+      }
 
       const formData = new FormData();
       formData.append("title", title);
@@ -171,6 +184,7 @@ const EventsAdmin = () => {
       formData.append("featured", featured ? "true" : "false");
       formData.append("link", link || "");
       formData.append("publishAt", utcPublishAt);
+      formData.append("removeAt", utcRemoveAt);
       if (latitude) formData.append("latitude", latitude);
       if (longitude) formData.append("longitude", longitude);
       if (file) formData.append("photo", file);
@@ -205,6 +219,7 @@ const EventsAdmin = () => {
     const localDate = toLocalString(item.date);
     const localEndDate = toLocalString(item.endDate || "");
     const localPublishAt = item.publishAt ? item.publishAt.slice(0, 16) : "";
+    const localRemoveAt = item.removeAt ? item.removeAt.slice(0, 16) : "";
     
     setTitle(item.title);
     setDescription(item.description || "");
@@ -216,6 +231,7 @@ const EventsAdmin = () => {
     setFeatured(item.featured || false);
     setLink(item.link || "");
     setPublishAt(localPublishAt);
+    setRemoveAt(localRemoveAt);
     setFile(null);
     setPreview(item.photo ? getImageUrl(item.photo) : null);
     setEditId(item.id);
@@ -535,12 +551,11 @@ const EventsAdmin = () => {
               className="w-full border p-2 rounded mb-3"
             >
               <option value="">None</option>
-              <option value="FESTIVAL">Festival</option>
-              <option value="GOVERNMENT">Government</option>
-              <option value="BARANGAY">Barangay</option>
-              <option value="SPORTS">Sports</option>
-              <option value="EDUCATION">Education</option>
-              <option value="OTHER">Other</option>
+              {EVENT_CATEGORIES.map((cat) => (
+                <option key={cat.value} value={cat.value}>
+                  {cat.label}
+                </option>
+              ))}
             </select>
 
             <input
@@ -568,6 +583,28 @@ const EventsAdmin = () => {
                 onChange={(e) => {
                   const datePart = publishAt.split('T')[0] || publishAt;
                   setPublishAt(`${datePart}T${e.target.value}`);
+                }}
+                className="flex-1 border p-2 rounded"
+              />
+            </div>
+
+            <label className="block mb-2 text-gray-700">Remove At (Optional):</label>
+            <div className="flex gap-2 mb-3">
+              <input
+                type="date"
+                value={removeAt.split('T')[0] || ''}
+                onChange={(e) => {
+                  const existingTime = removeAt.includes('T') ? removeAt.split('T')[1] : '00:00:00';
+                  setRemoveAt(`${e.target.value}T${existingTime}`);
+                }}
+                className="flex-1 border p-2 rounded"
+              />
+              <input
+                type="time"
+                value={removeAt.includes('T') ? removeAt.split('T')[1]?.slice(0, 5) : '00:00'}
+                onChange={(e) => {
+                  const datePart = removeAt.split('T')[0] || removeAt;
+                  setRemoveAt(`${datePart}T${e.target.value}`);
                 }}
                 className="flex-1 border p-2 rounded"
               />

@@ -32,6 +32,7 @@ const CentralSectorAdmin = () => {
   const [density, setDensity] = useState("");
   const [email, setEmail] = useState("");
   const [facebookPage, setFacebookPage] = useState("");
+  const [featured, setFeatured] = useState(false);
 
   const [preview, setPreview] = useState(null);
   const [fileName, setFileName] = useState("");
@@ -40,6 +41,7 @@ const CentralSectorAdmin = () => {
 
   const [data, setData] = useState([]);
   const [editIndex, setEditIndex] = useState(null);
+  const [viewMode, setViewMode] = useState(false);
 
   const [notification, setNotification] = useState("");
   const [notificationType, setNotificationType] = useState("success");
@@ -80,11 +82,13 @@ const CentralSectorAdmin = () => {
     setDensity("");
     setEmail("");
     setFacebookPage("");
+    setFeatured(false);
     setPreview(null);
     setFileName("");
     setFile(null);
     setStep(1);
     setEditIndex(null);
+    setViewMode(false);
   };
 
   const handleImageUpload = (file) => {
@@ -118,6 +122,7 @@ const CentralSectorAdmin = () => {
       formData.append("description", description);
       formData.append("googleMapsLink", location);
       formData.append("sector", "RANGAS");
+      formData.append("featured", featured ? "true" : "false");
       if (latitude) formData.append("latitude", parseFloat(latitude));
       if (longitude) formData.append("longitude", parseFloat(longitude));
       if (population) formData.append("population", parseInt(population));
@@ -159,6 +164,30 @@ const CentralSectorAdmin = () => {
     setTimeout(() => setNotification(""), 3000);
   };
 
+  const handleView = (index) => {
+    const item = data[index];
+    setSelectedBarangay(item.name);
+    setSelectedBarangayId(item.id);
+    setAddress(item.address || "");
+    setDescription(item.description || "");
+    setLocation(item.googleMapsLink || "");
+    setLatitude(item.latitude || "");
+    setLongitude(item.longitude || "");
+    setPopulation(item.population || "");
+    setHouseholds(item.households || "");
+    setLandArea(item.landArea || "");
+    setDensity(item.density || "");
+    setEmail(item.email || "");
+    setFacebookPage(item.facebookPage || "");
+    setFeatured(item.featured || false);
+    setPreview(item.photo ? getImageUrl(item.photo) : null);
+    setFile(null);
+    setEditIndex(index);
+    setViewMode(true);
+    setStep(3);
+    setOpen(true);
+  };
+
   const handleEdit = (index) => {
     const item = data[index];
     setSelectedBarangay(item.name);
@@ -177,6 +206,7 @@ const CentralSectorAdmin = () => {
     setPreview(item.photo ? getImageUrl(item.photo) : null);
     setFile(null);
     setEditIndex(index);
+    setViewMode(false);
     setStep(2);
     setOpen(true);
   };
@@ -249,9 +279,7 @@ const CentralSectorAdmin = () => {
           <tr>
             <th className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Barangay</th>
             <th className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Image</th>
-            <th className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Title</th>
-            <th className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Description</th>
-            <th className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Location</th>
+            <th className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Address</th>
             <th className="p-2 sm:p-3 md:p-4 border text-center text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Featured</th>
             <th className="p-2 sm:p-3 md:p-4 border text-center text-xs sm:text-sm md:text-base font-semibold whitespace-nowrap">Actions</th>
           </tr>
@@ -259,7 +287,7 @@ const CentralSectorAdmin = () => {
         <tbody>
           {data.length === 0 ? (
             <tr>
-              <td colSpan="7" className="text-center p-4 text-gray-500 text-sm">
+              <td colSpan="5" className="text-center p-4 text-gray-500 text-sm">
                 No data yet
               </td>
             </tr>
@@ -272,15 +300,7 @@ const CentralSectorAdmin = () => {
                     <img src={getImageUrl(item.photo)} alt="uploaded" className="w-10 h-10 sm:w-12 sm:h-12 md:w-16 md:h-16 object-cover rounded" />
                   )}
                 </td>
-                <td className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base">{item.name}</td>
-                <td className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base">
-                  <ul className="list-disc pl-4 space-y-1">
-                    {item.description && item.description.split("\n").slice(0, 2).map((line, i) => <li key={i} className="truncate text-xs">{line}</li>)}
-                  </ul>
-                </td>
-                <td className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base truncate max-w-xs">
-                  {item.googleMapsLink ? item.googleMapsLink : "N/A"}
-                </td>
+                <td className="p-2 sm:p-3 md:p-4 border text-xs sm:text-sm md:text-base truncate max-w-xs">{item.address || "N/A"}</td>
                 <td className="p-2 sm:p-3 md:p-4 border text-center text-xs sm:text-sm md:text-base">
                   {item.featured ? (
                     <span className="inline-block bg-green-100 text-green-700 px-2 sm:px-3 py-1 rounded-full text-xs font-semibold">✓</span>
@@ -290,6 +310,7 @@ const CentralSectorAdmin = () => {
                 </td>
                 <td className="p-2 sm:p-3 md:p-4 border">
                   <div className="flex flex-col gap-1">
+                    <button onClick={() => handleView(index)} className="w-full sm:w-auto bg-blue-500 hover:bg-blue-600 text-white px-2 sm:px-3 py-1 rounded text-xs md:text-sm transition">View</button>
                     <button onClick={() => handleEdit(index)} className="w-full sm:w-auto bg-yellow-500 hover:bg-yellow-600 text-white px-2 sm:px-3 py-1 rounded text-xs md:text-sm transition">Edit</button>
                     <button onClick={() => handleDelete(index)} className="w-full sm:w-auto bg-red-500 hover:bg-red-600 text-white px-2 sm:px-3 py-1 rounded text-xs md:text-sm transition">Delete</button>
                   </div>
@@ -305,7 +326,9 @@ const CentralSectorAdmin = () => {
       {/*Barangay Modal */}
       {open && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-40">
-          <div className="bg-white w-full sm:w-96 max-h-[90vh] overflow-y-auto p-4 md:p-6 rounded-lg shadow">
+          <div className={`bg-white max-h-[90vh] overflow-y-auto p-4 md:p-6 rounded-lg shadow ${
+            viewMode ? "w-full sm:w-2xl" : "w-full sm:w-96"
+          }`}>
             {step === 1 && (
               <>
                 <h2 className="text-lg md:text-xl font-semibold mb-4">Select Barangay</h2>
@@ -452,10 +475,120 @@ const CentralSectorAdmin = () => {
                 <p className="text-xs md:text-sm text-gray-500 mb-1">Enter each bullet on a new line</p>
                 <textarea placeholder="Description bullets" value={description} onChange={(e) => setDescription(e.target.value)} className="w-full border p-2 rounded mb-4 h-24 md:h-28 text-sm" />
 
+                <div className="flex items-center gap-2 mb-4">
+                  <input
+                    type="checkbox"
+                    id="featured"
+                    checked={featured}
+                    onChange={(e) => setFeatured(e.target.checked)}
+                    className="w-4 h-4"
+                  />
+                  <label htmlFor="featured" className="text-sm font-medium cursor-pointer">
+                    Featured on Homepage
+                  </label>
+                </div>
+
                 <div className="flex flex-col-reverse sm:flex-row justify-between gap-2">
                   {editIndex === null && <button onClick={() => setStep(1)} className="px-3 py-2 bg-gray-300 rounded text-sm">Back</button>}
                   {editIndex !== null && <button onClick={() => { setOpen(false); resetForm(); }} className="px-3 py-2 bg-gray-300 rounded text-sm">Cancel</button>}
                   <button onClick={handleSave} className="px-3 py-2 bg-green-600 text-white rounded text-sm">Save</button>
+                </div>
+              </>
+            )}
+
+            {step === 3 && viewMode && (
+              <>
+                <h2 className="text-lg md:text-xl font-semibold mb-4">View Details</h2>
+                <p className="text-xs md:text-sm mb-3">Barangay: <b>{selectedBarangay}</b></p>
+                <p className="text-xs md:text-sm mb-3">Sector: <b>RANGAS</b></p>
+
+                {/* Image Preview */}
+                {preview && (
+                  <div className="mb-4">
+                    <label className="text-xs md:text-sm font-medium block mb-2">Image</label>
+                    <img src={preview} alt="preview" className="w-full h-40 md:h-52 object-cover rounded-lg" />
+                  </div>
+                )}
+
+                <div className="space-y-3 mb-4">
+                  <div>
+                    <label className="text-xs font-bold text-gray-600 uppercase">Address</label>
+                    <p className="text-sm text-gray-800 bg-gray-50 p-2 rounded">{address || "N/A"}</p>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-bold text-gray-600 uppercase">Location</label>
+                    <p className="text-sm text-gray-800 bg-gray-50 p-2 rounded truncate">{location || "N/A"}</p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-xs font-bold text-gray-600 uppercase">Latitude</label>
+                      <p className="text-sm text-gray-800 bg-gray-50 p-2 rounded">{latitude || "N/A"}</p>
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-gray-600 uppercase">Longitude</label>
+                      <p className="text-sm text-gray-800 bg-gray-50 p-2 rounded">{longitude || "N/A"}</p>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-bold text-gray-600 uppercase">Email</label>
+                    <p className="text-sm text-gray-800 bg-gray-50 p-2 rounded truncate">{email || "N/A"}</p>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-bold text-gray-600 uppercase">Facebook Page</label>
+                    <p className="text-sm text-gray-800 bg-gray-50 p-2 rounded truncate">{facebookPage || "N/A"}</p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-xs font-bold text-gray-600 uppercase">Population</label>
+                      <p className="text-sm text-gray-800 bg-gray-50 p-2 rounded">{population || "N/A"}</p>
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-gray-600 uppercase">Households</label>
+                      <p className="text-sm text-gray-800 bg-gray-50 p-2 rounded">{households || "N/A"}</p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-xs font-bold text-gray-600 uppercase">Land Area (sq km)</label>
+                      <p className="text-sm text-gray-800 bg-gray-50 p-2 rounded">{landArea || "N/A"}</p>
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-gray-600 uppercase">Density</label>
+                      <p className="text-sm text-gray-800 bg-gray-50 p-2 rounded">{density || "N/A"}</p>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-bold text-gray-600 uppercase">Description</label>
+                    <div className="text-sm text-gray-800 bg-gray-50 p-2 rounded max-h-32 overflow-y-auto">
+                      {description ? (
+                        description.split("\n").map((line, i) => <p key={i}>{line || "\u00A0"}</p>)
+                      ) : (
+                        "N/A"
+                      )}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-bold text-gray-600 uppercase">Featured</label>
+                    <p className="text-sm text-gray-800 bg-gray-50 p-2 rounded">
+                      {featured ? (
+                        <span className="inline-block bg-green-100 text-green-700 px-2 py-1 rounded text-xs font-semibold">Yes</span>
+                      ) : (
+                        <span className="inline-block bg-gray-200 text-gray-700 px-2 py-1 rounded text-xs">No</span>
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-col-reverse sm:flex-row justify-end gap-2">
+                  <button onClick={() => { setOpen(false); resetForm(); }} className="px-3 py-2 bg-gray-300 rounded text-sm">Close</button>
                 </div>
               </>
             )}
