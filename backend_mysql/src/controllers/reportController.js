@@ -35,7 +35,10 @@ export const getAllReports = async (req, res) => {
         include: {
           user: { select: { id: true, username: true } },
           comments: {
-            include: { user: { select: { id: true, username: true } } },
+            include: {
+              user: { select: { id: true, username: true } },
+              admin: { select: { id: true, username: true } },
+            },
             orderBy: { createdAt: 'desc' },
           },
         },
@@ -78,9 +81,12 @@ export const getReportById = async (req, res) => {
     const report = await prisma.reports.findUnique({
       where: { id },
       include: {
-        user: { select: { id: true, username: true } },
+        user: { select: { id: true, username: true, fullName: true } },
         comments: {
-          include: { user: { select: { id: true, username: true } } },
+          include: {
+            user: { select: { id: true, username: true, fullName: true } },
+            admin: { select: { id: true, username: true } },
+          },
           orderBy: { createdAt: 'desc' },
         },
       },
@@ -146,7 +152,7 @@ export const createReport = async (req, res) => {
         userId,
       },
       include: {
-        user: { select: { id: true, username: true } },
+        user: { select: { id: true, username: true, fullName: true } },
         comments: true,
       },
     });
@@ -196,9 +202,9 @@ export const updateReport = async (req, res) => {
       where: { id },
       data: validation.data,
       include: {
-        user: { select: { id: true, username: true } },
+        user: { select: { id: true, username: true, fullName: true } },
         comments: {
-          include: { user: { select: { id: true, username: true } } },
+          include: { user: { select: { id: true, username: true, fullName: true } } },
         },
       },
     });
@@ -271,18 +277,25 @@ export const addComment = async (req, res) => {
     }
 
     const { message } = validation.data;
-    const userId = req.user.id;
     const isAdmin = req.user.role === 'admin';
+
+    const authorData = {};
+    if (isAdmin) {
+      authorData.adminId = req.userId || req.user?.id;
+    } else {
+      authorData.userId = req.userId || req.user?.id;
+    }
 
     const comment = await prisma.reportComment.create({
       data: {
         message,
         isAdmin,
         reportId: id,
-        userId,
+        ...authorData,
       },
       include: {
-        user: { select: { id: true, username: true } },
+        user: { select: { id: true, username: true, fullName: true } },
+        admin: { select: { id: true, username: true } },
       },
     });
 
@@ -320,7 +333,8 @@ export const getReportComments = async (req, res) => {
       prisma.reportComment.findMany({
         where: { reportId: id },
         include: {
-          user: { select: { id: true, username: true } },
+          user: { select: { id: true, username: true, fullName: true } },
+          admin: { select: { id: true, username: true } },
         },
         orderBy: { createdAt: 'desc' },
         skip,
@@ -403,7 +417,10 @@ export const getUserReports = async (req, res) => {
         include: {
           user: { select: { id: true, username: true } },
           comments: {
-            include: { user: { select: { id: true, username: true } } },
+            include: {
+              user: { select: { id: true, username: true, fullName: true } },
+              admin: { select: { id: true, username: true } },
+            },
           },
         },
         orderBy: { createdAt: 'desc' },

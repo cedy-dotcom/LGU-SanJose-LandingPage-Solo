@@ -53,6 +53,43 @@ export const useReportById = (id) => {
   });
 };
 
+// Fetch only the authenticated user's reports
+export const useMyReports = () => {
+  return useQuery({
+    queryKey: ['myReports'],
+    queryFn: async () => {
+      const response = await axiosInstance.get('/reports/user/my-reports');
+      return response.data.data;
+    },
+    staleTime: 1000 * 60 * 2,
+    gcTime: 1000 * 60 * 10,
+  });
+};
+
+// Create a new report
+export const useCreateReport = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (payload) => {
+      // Check if payload is FormData or plain object
+      const isFormData = payload instanceof FormData;
+      
+      const config = isFormData 
+        ? {} // Let axios auto-detect FormData and set proper Content-Type with boundary
+        : { headers: { 'Content-Type': 'application/json' } };
+      
+      const response = await axiosInstance.post('/reports', payload, config);
+      return response.data.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['myReports'] });
+      queryClient.invalidateQueries({ queryKey: ['reports'] });
+      queryClient.invalidateQueries({ queryKey: ['reportsPaginated'] });
+    },
+  });
+};
+
 // Update report status
 export const useUpdateReportStatus = () => {
   const queryClient = useQueryClient();

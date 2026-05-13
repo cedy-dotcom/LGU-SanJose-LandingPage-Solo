@@ -11,10 +11,12 @@ model admin {
   id       String @id @default(uuid())
   username String @unique(map: "Admin_username_key")
   password String
+  reportComments reportComment[]
 }
 
 model user {
   id           String           @id @default(uuid())
+  fullName     String?
   username     String           @unique(map: "User_username_key")
   password     String
   reports      reports[]
@@ -40,17 +42,25 @@ model reports {
 }
 
 model reportComment {
-  id        String   @id @default(uuid())
-  message   String   @db.Text
-  isAdmin   Boolean  @default(false)
-  reportId  String
-  report    reports  @relation(fields: [reportId], references: [id], onDelete: Cascade)
-  userId    String
-  user      user     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
+  id              String          @id @default(uuid())
+  message         String          @db.Text
+  isAdmin         Boolean         @default(false)
+  reportId        String
+  report          reports         @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  // Author can be either a user or an admin. One of these should be set by application logic.
+  userId          String?
+  user            user?           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  adminId         String?
+  admin           admin?          @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  // Support threaded replies
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
 
   @@index([reportId])
   @@index([userId])
+  @@index([adminId])
   @@index([isAdmin])
 }
 

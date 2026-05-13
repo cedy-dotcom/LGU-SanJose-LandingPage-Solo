@@ -160,6 +160,17 @@ class ReportSocketService {
   }
 
   /**
+   * Listen for report comment notifications coming to the reports list
+   * (lightweight notification for admin dashboards)
+   * @param {Function} callback
+   */
+  onReportCommented(callback) {
+    if (!this.socket) return;
+    this.socket.on('report-commented', callback);
+    this.listeners.set('report-commented', callback);
+  }
+
+  /**
    * Listen for report status changes
    * @param {Function} callback - Callback function
    */
@@ -255,6 +266,12 @@ class ReportSocketService {
     if (!this.socket) return;
     this.socket.off('report-updated');
     this.listeners.delete('report-updated');
+  }
+
+  offReportCommented() {
+    if (!this.socket) return;
+    this.socket.off('report-commented');
+    this.listeners.delete('report-commented');
   }
 
   /**

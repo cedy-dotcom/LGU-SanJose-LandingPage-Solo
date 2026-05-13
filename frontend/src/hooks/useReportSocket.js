@@ -43,6 +43,7 @@ export function useReportSocket(reportId, userId, userRole = 'user') {
     onReportChanged: useCallback((cb) => socketService.onReportChanged(cb), []),
     onReportDeleted: useCallback((cb) => socketService.onReportDeleted(cb), []),
     onReportRemoved: useCallback((cb) => socketService.onReportRemoved(cb), []),
+    onReportCommented: useCallback((cb) => socketService.onReportCommented(cb), []),
     onCommentAdded: useCallback((cb) => socketService.onCommentAdded(cb), []),
     onCommentRemoved: useCallback((cb) => socketService.onCommentRemoved(cb), []),
     
@@ -53,6 +54,7 @@ export function useReportSocket(reportId, userId, userRole = 'user') {
     offReportChanged: useCallback(() => socketService.offReportChanged(), []),
     offReportDeleted: useCallback(() => socketService.offReportDeleted(), []),
     offReportRemoved: useCallback(() => socketService.offReportRemoved(), []),
+    offReportCommented: useCallback(() => socketService.offReportCommented(), []),
     offCommentAdded: useCallback(() => socketService.offCommentAdded(), []),
     offCommentRemoved: useCallback(() => socketService.offCommentRemoved(), []),
     offAll: useCallback(() => socketService.offAll(), []),
@@ -79,6 +81,7 @@ export function useReportSocketListener(eventName, callback) {
       'report-deleted': socketService.onReportDeleted,
       'report-removed': socketService.onReportRemoved,
       'new-comment': socketService.onCommentAdded,
+      'report-commented': socketService.onReportCommented,
       'comment-removed': socketService.onCommentRemoved,
     };
 
@@ -97,6 +100,7 @@ export function useReportSocketListener(eventName, callback) {
         'report-deleted': socketService.offReportDeleted,
         'report-removed': socketService.offReportRemoved,
         'new-comment': socketService.offCommentAdded,
+        'report-commented': socketService.offReportCommented,
         'comment-removed': socketService.offCommentRemoved,
       };
 

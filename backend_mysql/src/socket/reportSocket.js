@@ -334,9 +334,24 @@ export const emitReportDeleted = (io, reportId) => {
  * Utility function to emit comment added event
  */
 export const emitCommentAdded = (io, reportId, commentData) => {
+  // Emit to clients viewing the specific report
   io.of('/reports').to(`report:${reportId}`).emit('new-comment', {
     success: true,
     data: commentData,
+    timestamp: new Date(),
+  });
+
+  // Also emit a lightweight notification to the reports-list room
+  // so admin dashboards subscribed to reports-list can be alerted
+  io.of('/reports').to('reports-list').emit('report-commented', {
+    success: true,
+    reportId,
+    data: {
+      id: commentData.id,
+      message: commentData.message,
+      isAdmin: commentData.isAdmin,
+      createdAt: commentData.createdAt || new Date(),
+    },
     timestamp: new Date(),
   });
 };

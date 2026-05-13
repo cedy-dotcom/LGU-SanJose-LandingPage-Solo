@@ -135,11 +135,11 @@ const Reports = () => {
   const selectedReport = reports.find(r => r.id === selectedReportId);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-4 sm:p-6 lg:p-8">
+    <div className="min-h-screen bg-linear-to-br from-slate-50 to-slate-100 p-4 sm:p-6 lg:p-8">
       {/* Header */}
       <div className="mb-8">
         <div className="inline-block">
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-blue-600 bg-clip-text text-transparent mb-2">
+          <h1 className="text-4xl font-bold bg-linear-to-r from-primary to-blue-600 bg-clip-text text-transparent mb-2">
             Reports Management
           </h1>
           <p className="text-muted-foreground">Track and manage citizen reports</p>
@@ -264,7 +264,7 @@ const Reports = () => {
         <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden mb-6">
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-gradient-to-r from-slate-100 to-slate-50 border-b border-slate-200">
+              <thead className="bg-linear-to-r from-slate-100 to-slate-50 border-b border-slate-200">
                 <tr>
                   <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">Title</th>
                   <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">Reporter</th>
@@ -285,7 +285,7 @@ const Reports = () => {
                         {report.title}
                       </button>
                     </td>
-                    <td className="px-6 py-4 text-sm text-slate-700">{report.user.username}</td>
+                    <td className="px-6 py-4 text-sm text-slate-700">{report.user.fullName || report.user.username}</td>
                     <td className="px-6 py-4">
                       <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${getCategoryBgColor(report.category)}`}>
                         {report.category.replace(/_/g, ' ')}
@@ -351,7 +351,7 @@ const Reports = () => {
               <div>
                 <h2 className="text-2xl font-bold text-slate-900">{selectedReport.title}</h2>
                 <p className="text-sm text-slate-500 mt-1">
-                  By <span className="font-semibold">{selectedReport.user.username}</span> • {formatDistanceToNow(new Date(selectedReport.createdAt), { addSuffix: true })}
+                  By <span className="font-semibold">{selectedReport.user.fullName || selectedReport.user.username}</span> • {formatDistanceToNow(new Date(selectedReport.createdAt), { addSuffix: true })}
                 </p>
               </div>
               <Button
@@ -435,7 +435,7 @@ const Reports = () => {
                         <div>
                           <div className="flex items-center gap-2">
                             <p className="font-semibold text-sm text-slate-900">
-                              {comment.user.username}
+                              {(comment.user && (comment.user.fullName || comment.user.username)) || (comment.admin && comment.admin.username) || 'Unknown'}
                             </p>
                             {comment.isAdmin && (
                               <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">

@@ -1,6 +1,6 @@
 import { prisma } from "../config/db.js";
 import bcrypt from "bcryptjs";
-import { generateToken } from "../config/generateToken.js";
+import { generateToken, clearToken } from "../config/generateToken.js";
 
 export const login = async (req, res) => {
 
@@ -24,7 +24,7 @@ export const login = async (req, res) => {
 
         generateToken(admin.id, res);
 
-        res.status(200).json({id: admin.id, username: admin.username, message: "Login Successfully"});
+        res.status(200).json({ user: { id: admin.id, username: admin.username, role: 'admin' }, message: "Login successful" });
         
     } catch (error) {
         console.log('Error in login controller', error);
@@ -32,18 +32,18 @@ export const login = async (req, res) => {
     }
 }
 
-export const logout = async(_, res) => {
-
+export const logout = async (_, res) => {
     try {
-        res.cookie('jwt', "", {maxAge: 0});
-        res.status(200).json({message: "Logout Successfully"})
+        clearToken(res);
+        res.status(200).json({ message: "Logout successful" });
     } catch (error) {
         console.log('Error in logout controller', error);
         res.status(500).json({ error: 'Internal server error' });
     }
-
-}
+};
 
 export const checkAuth = async (req, res) => {
-    res.status(200).json({message: "Hello", id: req.id});
-}
+    // middleware sets `req.user` and `req.userId`
+    if (!req.user) return res.status(401).json({ message: 'Unauthorized' });
+    res.status(200).json({ authenticated: true, user: req.user });
+};

@@ -16,6 +16,43 @@ export default function AuthSlider() {
 
   const [loginUsername, setLoginUsername] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
+  const [message, setMessage] = useState(null);
+
+  const API = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+
+  const handleLogin = async () => {
+    try {
+      const res = await fetch(`${API}/auth/user-login`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: loginUsername, password: loginPassword }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) return setMessage(data?.message || data?.error || 'Login failed');
+      setMessage('Login successful');
+    } catch (err) {
+      setMessage('Network error');
+    }
+  };
+
+  const handleRegister = async () => {
+    try {
+      const res = await fetch(`${API}/auth/user-register`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: regUsername, password: regPassword, confirmPassword: regPassword }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) return setMessage(data?.message || data?.error || 'Registration failed');
+      setMessage('Registration successful');
+    } catch (err) {
+      setMessage('Network error');
+    }
+  };
 
   return (
     <div className="min-h-80vh flex items-center justify-center bg-linear-to-r from-teal-200 to-gray-200 p-4">
@@ -62,7 +99,7 @@ export default function AuthSlider() {
             </div>
 
             <button className="w-full py-3 rounded-full bg-linear-to-r from-teal-700 to-cyan-400 text-white font-semibold hover:scale-105 transition">
-              Login
+              <span onClick={handleLogin}>Login</span>
             </button>
           </div>
 
@@ -115,7 +152,7 @@ export default function AuthSlider() {
             </div>
 
             <button className="w-full py-3 rounded-full bg-linear-to-r from-teal-700 to-cyan-400 text-white font-semibold hover:scale-105 transition">
-              Register
+              <span onClick={handleRegister}>Register</span>
             </button>
           </div>
         </div>
@@ -164,6 +201,7 @@ export default function AuthSlider() {
               : "Already have account? Login"}
           </button>
         </div>
+        {message && <div className="p-4 text-center text-sm text-teal-700">{message}</div>}
       </div>
     </div>
   );

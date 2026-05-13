@@ -1,6 +1,6 @@
 import { prisma } from "../../config/db.js";
 import bcrypt from 'bcryptjs';
-import { generateToken } from "../../config/generateToken.js";
+import { generateToken, clearToken } from "../../config/generateToken.js";
 
 export const checkUsername = async (req, res) => {
   try {
@@ -27,7 +27,19 @@ export const checkUsername = async (req, res) => {
 
 export const registerUser = async (req, res) => {
     try {
-        const {username, password, confirmPassword} = req.body;
+        const {fullName, username, password, confirmPassword} = req.body;
+
+        if (!fullName || fullName.trim().length < 2) {
+            return res.status(400).json({ message: 'Full Name is required' });
+        }
+
+        if (!password || password.length < 6) {
+            return res.status(400).json({ message: 'Password must be at least 6 characters' });
+        }
+
+        if (password !== confirmPassword) {
+            return res.status(400).json({ message: 'Passwords do not match' });
+        }
 
         const existingUser = await prisma.user.findUnique({
             where: {
@@ -43,12 +55,13 @@ export const registerUser = async (req, res) => {
 
         const newUser = await prisma.user.create({
             data: {
+                fullName: fullName.trim(),
                 username,
                 password: hashedPassword
             }
         });
 
-        res.status(201).json({message: "User registered successfully", userId: newUser.id});
+        res.status(201).json({ message: "User registered successfully", user: { id: newUser.id, fullName: newUser.fullName, username: newUser.username, role: 'user' } });
 
 
     } catch (error) {
@@ -78,7 +91,7 @@ export const loginUser = async (req, res) => {
 
         generateToken(user.id, res);
 
-        res.status(200).json({message: "Login successful", userId: user.id});
+        res.status(200).json({ message: "Login successful", user: { id: user.id, fullName: user.fullName, username: user.username, role: 'user' } });
         
     } catch (error) {
         console.error('Error in loginUser controller:', error);
@@ -89,8 +102,8 @@ export const loginUser = async (req, res) => {
 export const logoutUser = (req, res) => {
     try {
 
-        res.clearCookie('jwt', '', {maxAge: 0, httpOnly: true, secure: process.env.NODE_ENV !== 'development', sameSite: 'strict'});
-        res.status(200).json({message: "Logout successful"});
+        clearToken(res);
+        res.status(200).json({ message: "Logout successful" });
         
     } catch (error) {
         console.error('Error in logoutUser controller:', error);
@@ -100,24 +113,15 @@ export const logoutUser = (req, res) => {
 
 export const checkAuth = async (req, res) => {
     try {
-        
-        const userId = req.userId;
-
-        if(!userId) {
-            return res.status(401).json({message: "Unauthorized"});
-        }
+        if (!req.user) return res.status(401).json({ message: 'Unauthorized' });
+        // `protectUserRoutes` populates req.user
         const user = await prisma.user.findUnique({
-            where: {
-                id: userId
-            },
-            select: {
-                id: true,
-                username: true,
-            }
+            where: { id: req.userId },
+            select: { id: true, fullName: true, username: true }
         });
-        res.status(200).json({message: "Authenticated", user});
+        res.status(200).json({ authenticated: true, user: { ...user, role: 'user' } });
     } catch (error) {
         console.error('Error in checkAuth controller:', error);
-        res.status(500).json({error: 'Internal server error'});
+        res.status(500).json({ error: 'Internal server error' });
     }
 }

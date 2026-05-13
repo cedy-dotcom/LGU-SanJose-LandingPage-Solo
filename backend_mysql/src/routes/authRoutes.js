@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { login, logout, checkAuth } from "../controllers/authControllers.js";
-import { protectRoutes } from "../middlewares/authMiddlewares.js";
+import { protectRoutes, protectUserRoutes } from "../middlewares/authMiddlewares.js";
 import { validate } from "../middlewares/validation.js";
 import { loginSchema } from "../validation/authValidation.js";
 import { checkUsernameSchema, registerSchema } from "../validation/userAuthValidation.js";
@@ -17,6 +17,6 @@ router.get('/check', protectRoutes, checkAuth);
 router.post('/user-login', validate(loginSchema), loginUser);
 router.post('/user-register', validate(registerSchema), registerUser);
 router.delete('/user-logout', logoutUser);
-router.get('/user-check', protectRoutes, checkAuth);
+router.get('/user-check', protectUserRoutes, checkAuth);
 router.get('/check-username', validate(checkUsernameSchema), checkUsername);
 export default router;

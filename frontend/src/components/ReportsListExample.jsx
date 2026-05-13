@@ -25,10 +25,14 @@ export function ReportsListExample() {
     onNewReport,
     onReportStatusChanged,
     onReportDeleted,
+    onReportCommented,
     offNewReport,
     offReportStatusChanged,
     offReportDeleted,
+    offReportCommented,
   } = useReportSocket(null, userId, userRole);
+
+  const [newCommentsMap, setNewCommentsMap] = useState({});
 
   useEffect(() => {
     // Update connection status display
@@ -86,13 +90,22 @@ export function ReportsListExample() {
       );
     });
 
+    // Listen for report comment notifications (admins)
+    onReportCommented((data) => {
+      console.log('💬 Report commented (list):', data);
+      if (data.success && data.reportId) {
+        setNewCommentsMap((m) => ({ ...m, [data.reportId]: true }));
+      }
+    });
+
     // Cleanup listeners on unmount
     return () => {
       offNewReport();
       offReportStatusChanged();
       offReportDeleted();
+      offReportCommented();
     };
-  }, [onNewReport, onReportStatusChanged, onReportDeleted, offNewReport, offReportStatusChanged, offReportDeleted]);
+  }, [onNewReport, onReportStatusChanged, onReportDeleted, onReportCommented, offNewReport, offReportStatusChanged, offReportDeleted, offReportCommented]);
 
   if (loading) {
     return <div>Loading reports...</div>;
@@ -115,6 +128,9 @@ export function ReportsListExample() {
               className="rounded-lg border border-gray-200 p-4 shadow-sm"
             >
               <h3 className="text-lg font-semibold">{report.title}</h3>
+              {newCommentsMap[report.id] && (
+                <div className="text-xs text-red-600 font-medium">New comment</div>
+              )}
               <p className="mt-2 text-gray-600">{report.description}</p>
               <div className="mt-3 flex items-center gap-4">
                 <span className="inline-block rounded bg-blue-100 px-3 py-1 text-sm text-blue-800">
@@ -123,7 +139,7 @@ export function ReportsListExample() {
                 <span className="inline-block rounded bg-gray-100 px-3 py-1 text-sm">
                   {report.status}
                 </span>
-                <span className="text-sm text-gray-500">By {report.user.username}</span>
+                <span className="text-sm text-gray-500">By {report.user.fullName || report.user.username}</span>
               </div>
             </div>
           ))}

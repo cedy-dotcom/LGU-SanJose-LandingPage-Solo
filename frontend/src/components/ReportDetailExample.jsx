@@ -189,7 +189,7 @@ export function ReportDetailExample({ reportId }) {
         )}
 
         <div className="text-sm text-gray-500">
-          <p>By {report.user.username}</p>
+          <p>By {report.user.fullName || report.user.username}</p>
           <p>Created: {new Date(report.createdAt).toLocaleString()}</p>
           {report.updatedAt !== report.createdAt && (
             <p>Updated: {new Date(report.updatedAt).toLocaleString()}</p>
@@ -235,7 +235,7 @@ export function ReportDetailExample({ reportId }) {
                 className="rounded-lg border border-gray-200 p-4"
               >
                 <div className="mb-2 flex items-center gap-2">
-                  <span className="font-semibold">{comment.user.username}</span>
+                  <span className="font-semibold">{(comment.user && comment.user.username) || (comment.admin && comment.admin.username) || 'Unknown'}</span>
                   {comment.isAdmin && (
                     <span className="inline-block rounded bg-red-100 px-2 py-0.5 text-xs text-red-800">
                       Admin
