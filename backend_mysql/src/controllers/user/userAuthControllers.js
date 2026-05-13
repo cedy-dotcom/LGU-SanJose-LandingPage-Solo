@@ -27,7 +27,7 @@ export const checkUsername = async (req, res) => {
 
 export const registerUser = async (req, res) => {
     try {
-        const {username, password, confirmPassword} = req.body;
+        const {fullname, username, password, confirmPassword} = req.body;
 
         const existingUser = await prisma.user.findUnique({
             where: {
@@ -43,12 +43,18 @@ export const registerUser = async (req, res) => {
 
         const newUser = await prisma.user.create({
             data: {
+                fullname,
                 username,
                 password: hashedPassword
             }
         });
 
-        res.status(201).json({message: "User registered successfully", userId: newUser.id});
+        res.status(201).json({
+            message: "User registered successfully",
+            userId: newUser.id,
+            username: newUser.username,
+            fullname: newUser.fullname
+        });
 
 
     } catch (error) {
@@ -78,7 +84,14 @@ export const loginUser = async (req, res) => {
 
         generateToken(user.id, res);
 
-        res.status(200).json({message: "Login successful", userId: user.id});
+        res.status(200).json({
+          message: "Login successful",
+          user: {
+            id: user.id,
+            username: user.username,
+            fullname: user.fullname,
+          },
+        });
         
     } catch (error) {
         console.error('Error in loginUser controller:', error);
@@ -89,7 +102,7 @@ export const loginUser = async (req, res) => {
 export const logoutUser = (req, res) => {
     try {
 
-        res.clearCookie('jwt', '', {maxAge: 0, httpOnly: true, secure: process.env.NODE_ENV !== 'development', sameSite: 'strict'});
+        res.clearCookie('jwt', '', {maxAge: 0, httpOnly: true, secure: process.env.NODE_ENV !== 'development', sameSite: 'lax'});
         res.status(200).json({message: "Logout successful"});
         
     } catch (error) {
@@ -113,9 +126,18 @@ export const checkAuth = async (req, res) => {
             select: {
                 id: true,
                 username: true,
+                fullname: true,
             }
         });
-        res.status(200).json({message: "Authenticated", user});
+
+        if(!user) {
+            return res.status(401).json({message: "User not found"});
+        }
+
+        res.status(200).json({
+            message: "Authenticated",
+            user
+        });
     } catch (error) {
         console.error('Error in checkAuth controller:', error);
         res.status(500).json({error: 'Internal server error'});

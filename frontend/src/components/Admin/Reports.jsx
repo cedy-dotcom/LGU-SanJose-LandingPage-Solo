@@ -1,13 +1,17 @@
 
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useReportsPaginated, useUpdateReportStatus, useDeleteReport, useAddComment, useDeleteComment } from '../../hooks/useReports';
 import { formatDistanceToNow } from 'date-fns';
-import { Loader2, Trash2, MessageCircle, X, Filter, Eye } from 'lucide-react';
+import { Loader2, Trash2, MessageCircle, X, Filter, Eye, Send, Clock as ClockIcon, ChevronDown, ChevronUp } from 'lucide-react';
+import { useAuth } from '../../hooks/useAuth';
+import { useReportSocket } from '../../hooks/useReportSocket';
+import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '../ui/button';
 import { getImageUrl } from '../../lib/imagehelper';
-
 const Reports = () => {
+  const queryClient = useQueryClient();
+  const { user, isAdmin: currentUserIsAdmin } = useAuth();
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
   const [statusFilter, setStatusFilter] = useState(null);
@@ -22,6 +26,70 @@ const Reports = () => {
   const deleteMutation = useDeleteReport();
   const addCommentMutation = useAddComment();
   const deleteCommentMutation = useDeleteComment();
+
+  // Socket logic for real-time updates
+  const { onCommentAdded, onCommentRemoved, onReportUpdated } = useReportSocket(selectedReportId, user?.id, 'admin');
+
+
+
+  // Handle socket events
+  useEffect(() => {
+    if (!selectedReportId) return;
+
+    onCommentAdded((data) => {
+      // Update the cache for reportsPaginated
+      queryClient.setQueriesData({ queryKey: ['reportsPaginated'] }, (oldData) => {
+        if (!oldData) return oldData;
+        return {
+          ...oldData,
+          data: oldData.data.map(report => {
+            if (report.id === selectedReportId) {
+              const exists = report.comments?.some(c => c.id === data.data.id);
+              if (exists) return report;
+              return {
+                ...report,
+                comments: [...(report.comments || []), data.data]
+              };
+            }
+            return report;
+          })
+        };
+      });
+    });
+
+    onCommentRemoved((data) => {
+      queryClient.setQueriesData({ queryKey: ['reportsPaginated'] }, (oldData) => {
+        if (!oldData) return oldData;
+        return {
+          ...oldData,
+          data: oldData.data.map(report => {
+            if (report.id === selectedReportId) {
+              return {
+                ...report,
+                comments: report.comments?.filter(c => c.id !== data.commentId)
+              };
+            }
+            return report;
+          })
+        };
+      });
+    });
+
+    onReportUpdated((data) => {
+      queryClient.setQueriesData({ queryKey: ['reportsPaginated'] }, (oldData) => {
+        if (!oldData) return oldData;
+        return {
+          ...oldData,
+          data: oldData.data.map(report => {
+            if (report.id === data.data.id) {
+              return { ...report, ...data.data };
+            }
+            return report;
+          })
+        };
+      });
+    });
+  }, [selectedReportId, onCommentAdded, onCommentRemoved, onReportUpdated, queryClient]);
 
   const showNotification = (message, type = 'success') => {
     setNotification(message);
@@ -80,6 +148,16 @@ const Reports = () => {
   const toggleExpandReport = (reportId) => {
     setSelectedReportId(selectedReportId === reportId ? null : reportId);
   };
+
+  // Auto-scroll to bottom on new comments
+  useEffect(() => {
+    if (selectedReportId) {
+      const chatContainer = document.getElementById('admin-chat-container');
+      if (chatContainer) {
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+      }
+    }
+  }, [selectedReportId, reportsData]);
 
   const handleImageError = (e) => {
     e.target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"%3E%3Crect x="3" y="3" width="18" height="18" rx="2" ry="2"/%3E%3Ccircle cx="8.5" cy="8.5" r="1.5"/%3E%3Cpolyline points="21 15 16 10 5 21"/%3E%3C/svg%3E';
@@ -285,7 +363,7 @@ const Reports = () => {
                         {report.title}
                       </button>
                     </td>
-                    <td className="px-6 py-4 text-sm text-slate-700">{report.user.username}</td>
+                    <td className="px-6 py-4 text-sm text-slate-700">{report.user.fullname}</td>
                     <td className="px-6 py-4">
                       <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${getCategoryBgColor(report.category)}`}>
                         {report.category.replace(/_/g, ' ')}
@@ -427,63 +505,100 @@ const Reports = () => {
                   Comments ({selectedReport.comments.length})
                 </h3>
 
-                {/* Existing Comments */}
-                <div className="space-y-3 mb-4 max-h-64 overflow-y-auto">
-                  {selectedReport.comments.map((comment) => (
-                    <div key={comment.id} className="bg-slate-50 p-4 rounded-lg border border-slate-200">
-                      <div className="flex justify-between items-start mb-2">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <p className="font-semibold text-sm text-slate-900">
-                              {comment.user.username}
-                            </p>
-                            {comment.isAdmin && (
-                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
-                                Admin
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-xs text-slate-500 mt-1">
-                            {formatDistanceToNow(new Date(comment.createdAt), { addSuffix: true })}
-                          </p>
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="icon-xs"
-                          onClick={() => handleDeleteComment(selectedReport.id, comment.id)}
-                          disabled={deleteCommentMutation.isPending}
-                          className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                        >
-                          <X className="w-3 h-3" />
-                        </Button>
-                      </div>
-                      <p className="text-sm text-slate-700">{comment.message}</p>
+                {/* Existing Comments - Chat Style */}
+                <div 
+                  className="space-y-4 mb-6 max-h-[400px] overflow-y-auto px-2 py-4 bg-slate-50/50 rounded-xl border border-slate-100 flex flex-col scroll-smooth"
+                  id="admin-chat-container"
+                >
+                  {selectedReport.comments.length === 0 ? (
+                    <div className="flex flex-col items-center py-8 text-center">
+                      <MessageCircle className="w-12 h-12 text-slate-200 mb-2" />
+                      <p className="text-sm text-slate-400">No comments yet</p>
                     </div>
-                  ))}
+                  ) : (
+                    [...selectedReport.comments]
+                      .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
+                      .map((comment) => {
+                        const isOwnComment = !!comment.isAdmin;
+                        return (
+                          <div
+                            key={comment.id}
+                            className={`flex w-full ${isOwnComment ? "justify-end" : "justify-start"}`}
+                          >
+                            <div className={`relative group max-w-[85%] ${isOwnComment ? "flex flex-row-reverse items-start gap-2" : "flex items-start gap-2"}`}>
+                              <div
+                                className={`rounded-2xl px-4 py-2.5 shadow-sm transition-all duration-200 ${
+                                  isOwnComment
+                                    ? "bg-primary text-white rounded-br-none hover:bg-primary/90"
+                                    : "bg-white text-slate-800 border border-slate-200 rounded-bl-none hover:border-primary/30"
+                                }`}
+                              >
+                                <p className="text-sm leading-relaxed break-words whitespace-pre-wrap">
+                                  {comment.message}
+                                </p>
+                                <div
+                                  className={`flex items-center gap-2 mt-1 ${
+                                    isOwnComment ? "justify-end text-primary-foreground/70" : "text-slate-400"
+                                  }`}
+                                >
+                                  <span className="text-[10px] font-medium uppercase tracking-tighter opacity-80">
+                                    {isOwnComment ? "Me" : comment.user?.username || "User"}
+                                  </span>
+                                  <span className="text-[10px]">
+                                    {new Date(comment.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                  </span>
+                                </div>
+                              </div>
+                              
+                              {/* Delete Button - Only visible on hover */}
+                              <Button
+                                variant="ghost"
+                                size="icon-xs"
+                                onClick={() => handleDeleteComment(selectedReport.id, comment.id)}
+                                disabled={deleteCommentMutation.isPending}
+                                className={`opacity-0 group-hover:opacity-100 transition-opacity h-6 w-6 rounded-full bg-slate-100 hover:bg-red-50 hover:text-red-600 ${isOwnComment ? "mr-1" : "ml-1"}`}
+                              >
+                                <X className="w-3 h-3" />
+                              </Button>
+                            </div>
+                          </div>
+                        );
+                      })
+                  )}
+                  {/* Anchor for scrolling to bottom */}
+                  <div id="chat-bottom-anchor" />
                 </div>
 
-                {/* Add Comment Form */}
-                <div className="border-t border-slate-200 pt-4">
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      placeholder="Add a comment..."
-                      className="flex-1 px-4 py-2 border border-slate-300 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition"
-                      value={newComment}
-                      onChange={(e) => setNewComment(e.target.value)}
-                      onKeyPress={(e) => {
-                        if (e.key === 'Enter') {
-                          handleAddComment(selectedReport.id);
-                        }
-                      }}
-                    />
+                <div className="border-t border-slate-200 pt-6">
+                  <form 
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      handleAddComment(selectedReport.id);
+                    }}
+                    className="flex gap-3"
+                  >
+                    <div className="flex-1">
+                      <textarea
+                        placeholder="Write a reply..."
+                        className="w-full px-4 py-3 border border-slate-200 rounded-xl bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition resize-none h-12 min-h-[48px] max-h-[120px]"
+                        value={newComment}
+                        onChange={(e) => setNewComment(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && !e.shiftKey) {
+                            e.preventDefault();
+                            handleAddComment(selectedReport.id);
+                          }
+                        }}
+                      />
+                    </div>
                     <Button
-                      onClick={() => handleAddComment(selectedReport.id)}
+                      type="submit"
                       disabled={addCommentMutation.isPending || !newComment.trim()}
+                      className="rounded-xl h-12 w-12 flex items-center justify-center p-0"
                     >
-                      Send
+                      <Send className="w-5 h-5" />
                     </Button>
-                  </div>
+                  </form>
                 </div>
               </div>
             </div>

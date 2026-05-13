@@ -2,7 +2,6 @@ import express from 'express';
 import { protectRoutes } from '../middlewares/authMiddlewares.js';
 import { protectUserRoutes } from '../middlewares/authMiddlewares.js';
 import { protectAdminOrUser } from '../middlewares/authMiddlewares.js';
-import { upload } from '../middlewares/uploadMiddlewares.js';
 import {
   getAllReports,
   getReportById,
@@ -22,8 +21,8 @@ router.get('/', getAllReports);
 
 // User protected routes (for citizens) - specific routes before generic ones
 router.get('/user/my-reports', protectUserRoutes, getUserReports);
-router.post('/', protectUserRoutes, upload.photosAndFields(), createReport);
-router.post('/:id/comments', protectUserRoutes, addComment);
+router.post('/', protectUserRoutes, createReport);
+router.post('/:id/comments', protectAdminOrUser, addComment);
 
 // Generic routes (must come after specific routes)
 router.get('/:id', getReportById);
@@ -33,7 +32,7 @@ router.get('/:id/comments', getReportComments);
 router.put('/:id', protectAdminOrUser, updateReport);
 router.delete('/:id', protectAdminOrUser, deleteReport);
 
-// Admin protected routes (for admins only)
-router.delete('/:id/comments/:commentId', protectRoutes, deleteComment);
+// Admin or user protected routes (comment author or admin can delete)
+router.delete('/:id/comments/:commentId', protectAdminOrUser, deleteComment);
 
 export default router;

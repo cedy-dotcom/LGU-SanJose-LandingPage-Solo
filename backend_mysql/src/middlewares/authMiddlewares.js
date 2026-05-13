@@ -18,7 +18,8 @@ export const protectRoutes = async (req, res, next) => {
         const admin = await prisma.admin.findUnique({
             select: {
                 id: true,
-                username: true
+                username: true,
+                fullname: true
             },
             where: {
                 id: decoded.id
@@ -29,8 +30,8 @@ export const protectRoutes = async (req, res, next) => {
             return res.status(401).json({message: 'Admin not found'});
         }
 
-        req.id = admin.id;
-        req.user = { ...admin, role: 'admin' };
+        req.userId = admin.id;
+        req.user = admin;
         next();
         
     } catch (error) {
@@ -45,19 +46,22 @@ export const protectUserRoutes = async (req, res, next) => {
         const token = req.cookies.jwt;
 
         if(!token){
+            console.warn("Auth failed: No JWT token in cookies. Cookies:", Object.keys(req.cookies));
             return res.status(401).json({message: 'Unauthorized - No token provided'});
         }
 
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
         if(!decoded.id){
+            console.warn("Auth failed: Invalid token structure");
             return res.status(401).json({message: 'Invalid Token'});
         }
 
         const user = await prisma.user.findUnique({
             select: {
                 id: true,
-                username: true
+                username: true,
+                fullname: true
             },
             where: {
                 id: decoded.id
@@ -65,15 +69,16 @@ export const protectUserRoutes = async (req, res, next) => {
         })
 
         if(!user){
+            console.warn("Auth failed: User not found for ID:", decoded.id);
             return res.status(401).json({message: 'User not found'});
         }
 
-        req.id = user.id;
-        req.user = { ...user, role: 'user' };
+        req.userId = user.id;
+        req.user = user;
         next();
         
     } catch (error) {
-        console.error("Error in protectUserRoutes middleware:", error);
+        console.error("Error in protectUserRoutes middleware:", error.message);
         res.status(401).json({ message: "Unauthorized - Invalid token" });
     }
 }
@@ -105,8 +110,8 @@ export const protectAdminOrUser = async (req, res, next) => {
         })
 
         if(admin){
-            req.id = admin.id;
-            req.user = { ...admin, role: 'admin' };
+            req.userId = admin.id;
+            req.user = admin;
             return next();
         }
 
@@ -114,7 +119,8 @@ export const protectAdminOrUser = async (req, res, next) => {
         const user = await prisma.user.findUnique({
             select: {
                 id: true,
-                username: true
+                username: true,
+                fullname: true
             },
             where: {
                 id: decoded.id
@@ -122,8 +128,8 @@ export const protectAdminOrUser = async (req, res, next) => {
         })
 
         if(user){
-            req.id = user.id;
-            req.user = { ...user, role: 'user' };
+            req.userId = user.id;
+            req.user = user;
             return next();
         }
 

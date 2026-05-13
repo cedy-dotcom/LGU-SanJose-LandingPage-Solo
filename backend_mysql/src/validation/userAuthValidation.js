@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
 export const registerSchema = z.object({
+  fullname: z.string()
+    .min(3, 'Full name must be at least 3 characters')
+    .max(50, 'Full name must be at most 50 characters'),
   username: z.string()
     .min(3, 'Username must be at least 3 characters')
     .max(20, 'Username must be at most 20 characters')

@@ -1,12 +1,21 @@
 import { Navigate } from "react-router-dom";
-import { useCheckAuth } from "../Hooks/useAuth";
+import { useAuth } from "../../hooks/useAuth";
 
 const ProtectedRoute = ({ children }) => {
-  const { data, isLoading, isError } = useCheckAuth();
+  const { user, isAuthenticated, loading } = useAuth();
 
-  if (isLoading) return <div>Loading...</div>;
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-500 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
-  if (isError || !data) {
+  if (!isAuthenticated) {
     return <Navigate to="/Login" replace />;
   }
 
