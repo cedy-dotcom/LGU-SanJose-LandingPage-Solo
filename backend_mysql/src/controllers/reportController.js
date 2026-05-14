@@ -35,7 +35,10 @@ export const getAllReports = async (req, res) => {
         include: {
           user: { select: { id: true, username: true, fullname: true } },
           comments: {
-            include: { user: { select: { id: true, username: true, fullname: true } } },
+            include: {
+              user: { select: { id: true, username: true, fullname: true } },
+              admin: { select: { id: true, username: true } },
+            },
             orderBy: { createdAt: 'desc' },
           },
         },
@@ -80,7 +83,10 @@ export const getReportById = async (req, res) => {
       include: {
         user: { select: { id: true, username: true, fullname: true } },
         comments: {
-          include: { user: { select: { id: true, username: true, fullname: true } } },
+          include: {
+            user: { select: { id: true, username: true, fullname: true } },
+            admin: { select: { id: true, username: true } },
+          },
           orderBy: { createdAt: 'desc' },
         },
       },
@@ -90,7 +96,22 @@ export const getReportById = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Report not found' });
     }
 
-    res.status(200).json({ success: true, data: report });
+    // Normalize comments so admin comments include admin info in `admin` and do not show owner as user
+    const normalized = {
+      ...report,
+      comments: (report.comments || []).map((c) => {
+        if (c.isAdmin) {
+          return {
+            ...c,
+            user: null,
+            admin: c.admin || { id: 'admin', username: 'Admin' },
+          };
+        }
+        return c;
+      }),
+    };
+
+    res.status(200).json({ success: true, data: normalized });
   } catch (error) {
     console.error('Error fetching report:', error);
     res.status(500).json({ success: false, message: 'Failed to fetch report', error: error.message });
@@ -100,13 +121,23 @@ export const getReportById = async (req, res) => {
 // Create new report
 export const createReport = async (req, res) => {
   try {
+    // Debug: log incoming data
+    console.log('Creating report with data:', {
+      body: req.body,
+      userId: req.userId,
+      user: req.user,
+    });
+
     const validation = validateCreateReport(req.body);
 
     if (!validation.success) {
+      const errors = validation.error.flatten().fieldErrors;
+      console.error('Validation errors:', errors);
       return res.status(400).json({
         success: false,
         message: 'Validation failed',
-        errors: validation.error.flatten().fieldErrors,
+        errors: errors,
+        receivedData: req.body,
       });
     }
 
@@ -118,7 +149,7 @@ export const createReport = async (req, res) => {
         title,
         description,
         category,
-        photos,
+        photos: photos || null,
         userId,
       },
       include: {
@@ -175,7 +206,10 @@ export const updateReport = async (req, res) => {
       include: {
         user: { select: { id: true, username: true, fullname: true } },
         comments: {
-          include: { user: { select: { id: true, username: true, fullname: true } } },
+          include: {
+            user: { select: { id: true, username: true, fullname: true } },
+            admin: { select: { id: true, username: true } },
+          },
         },
       },
     });
@@ -249,36 +283,27 @@ export const addComment = async (req, res) => {
     }
 
     const { message } = validation.data;
-    const isAdmin = !req.user.fullname; // Admin users don't have fullname
+    const isAdmin = !req.user?.fullname; // Admin users don't have fullname
 
-    // For admin comments, use the report owner's userId for the FK constraint
-    // since admin IDs don't exist in the user table.
-    // The admin identity is stored via isAdmin flag + we attach admin info manually.
-    const commentUserId = isAdmin ? report.userId : req.userId;
+    // Debug: log who is making the comment
+    console.log('addComment invoked by:', { reqUser: req.user, reqUserId: req.userId, isAdmin });
+
+    // Create comment: if admin, set adminId and ensure userId is null; if user, set userId
+    const commentData = isAdmin
+      ? { message, isAdmin: true, reportId: id, adminId: req.userId, userId: null }
+      : { message, isAdmin: false, reportId: id, userId: req.userId, adminId: null };
 
     const comment = await prisma.reportComment.create({
-      data: {
-        message,
-        isAdmin,
-        reportId: id,
-        userId: commentUserId,
-      },
+      data: commentData,
       include: {
         user: { select: { id: true, username: true, fullname: true } },
+        admin: { select: { id: true, username: true } },
       },
     });
 
-    // For admin comments, override the user info with the actual admin details
-    const responseComment = isAdmin
-      ? {
-          ...comment,
-          user: {
-            id: req.userId,
-            username: req.user.username,
-            fullname: null,
-          },
-        }
-      : comment;
+    console.log('addComment created comment:', comment);
+
+    const responseComment = comment;
 
     // Emit real-time event to all connected clients
     const io = req.app.get('io');
@@ -315,6 +340,7 @@ export const getReportComments = async (req, res) => {
         where: { reportId: id },
         include: {
           user: { select: { id: true, username: true, fullname: true } },
+          admin: { select: { id: true, username: true } },
         },
         orderBy: { createdAt: 'desc' },
         skip,
@@ -327,11 +353,8 @@ export const getReportComments = async (req, res) => {
       if (comment.isAdmin) {
         return {
           ...comment,
-          user: {
-            id: 'admin', // Generic admin ID for existing comments
-            username: 'Admin',
-            fullname: null
-          }
+          user: null,
+          admin: comment.admin || { id: 'admin', username: 'Admin' },
         };
       }
       return comment;
@@ -412,7 +435,10 @@ export const getUserReports = async (req, res) => {
         include: {
           user: { select: { id: true, username: true, fullname: true } },
           comments: {
-            include: { user: { select: { id: true, username: true, fullname: true } } },
+            include: {
+              user: { select: { id: true, username: true, fullname: true } },
+              admin: { select: { id: true, username: true } },
+            },
           },
         },
         orderBy: { createdAt: 'desc' },

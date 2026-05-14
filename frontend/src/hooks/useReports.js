@@ -72,17 +72,45 @@ export const useUpdateReportStatus = () => {
 };
 
 // Add comment to report
-export const useAddComment = () => {
+export const useAddComment = (authRole = 'user') => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async ({ reportId, message }) => {
-      const response = await axiosInstance.post(`/reports/${reportId}/comments`, { message });
+      const response = await axiosInstance.post(
+        `/reports/${reportId}/comments`,
+        { message },
+        { headers: { 'x-auth-role': authRole } }
+      );
       return response.data.data;
     },
     onSuccess: (data, { reportId }) => {
+      // Update single report query and paginated reports cache so UI shows new comment immediately
       queryClient.invalidateQueries({ queryKey: ['report', reportId] });
       queryClient.invalidateQueries({ queryKey: ['reports'] });
+      queryClient.invalidateQueries({ queryKey: ['reportsPaginated'] });
+
+      // Also optimistically append the comment to the matching report in the paginated cache
+      try {
+        queryClient.setQueriesData({ queryKey: ['reportsPaginated'] }, (old) => {
+          if (!old || !old.data) return old;
+          const updated = {
+            ...old,
+            data: old.data.map((r) => {
+              if (r.id === reportId) {
+                const exists = (r.comments || []).some((c) => c.id === data.id);
+                if (exists) return r;
+                return { ...r, comments: [...(r.comments || []), data] };
+              }
+              return r;
+            }),
+          };
+          return updated;
+        });
+      } catch (e) {
+        // ignore cache update errors
+        console.debug('useAddComment cache update failed', e);
+      }
     },
   });
 };

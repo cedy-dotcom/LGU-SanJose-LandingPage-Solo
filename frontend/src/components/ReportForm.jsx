@@ -62,7 +62,18 @@ export default function ReportForm({ onBack, onSubmitSuccess }) {
         onSubmitSuccess();
       }, 1500);
     } catch (err) {
-      setSubmitError("Error submitting report: " + (err.response?.data?.message || err.message));
+      // Handle field-specific validation errors
+      const errors = err.response?.data?.errors;
+      if (errors && typeof errors === 'object') {
+        const errorMessages = Object.entries(errors)
+          .map(([field, messages]) => `${field}: ${Array.isArray(messages) ? messages.join(', ') : messages}`)
+          .join('\n');
+        setSubmitError(errorMessages);
+      } else if (err.response?.data?.receivedData) {
+        setSubmitError(`Validation failed. Received: ${JSON.stringify(err.response.data.receivedData)}`);
+      } else {
+        setSubmitError("Error submitting report: " + (err.response?.data?.message || err.message));
+      }
     }
   };
 

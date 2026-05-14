@@ -21,49 +21,32 @@ export default function UserReportsList({ onSelectReport }) {
       return;
     }
 
-    let retries = 0;
-    const maxRetries = 2;
+    try {
+      setLoading(true);
+      setError("");
+      const response = await axiosInstance.get("/reports/user/my-reports?limit=100", {
+        withCredentials: true,
+      });
 
-    const attemptFetch = async () => {
-      try {
-        setLoading(true);
-        setError("");
-        const response = await axiosInstance.get("/reports/user/my-reports?limit=100", {
-          withCredentials: true,
-        });
-        
-        if (response.data.success) {
-          setReports(response.data.data || []);
-        } else {
-          setError("Failed to fetch your reports");
-        }
-      } catch (err) {
-        console.error("Error fetching user reports:", err);
-        
-        // Handle 401 - Invalid or missing token
-        if (err.response?.status === 401) {
-          // If max retries not reached, retry
-          if (retries < maxRetries) {
-            retries++;
-            console.log(`Retrying report fetch (attempt ${retries}/${maxRetries})...`);
-            // Wait 500ms before retrying
-            setTimeout(attemptFetch, 500);
-            return;
-          } else {
-            // After retries, show login
-            console.warn("Token validation failed after retries.");
-            setError("Your session has expired. Please log in again.");
-            setReports([]);
-          }
-        } else {
-          setError(err.response?.data?.message || "Error loading reports");
-        }
-      } finally {
-        setLoading(false);
+      if (response.data.success) {
+        setReports(response.data.data || []);
+      } else {
+        setError("Failed to fetch your reports");
       }
-    };
+    } catch (err) {
+      console.error("Error fetching user reports:", err);
 
-    attemptFetch();
+      // Do not force logout here; a 401 means this data request was rejected.
+      // Keep the auth state untouched and just show the user a retryable message.
+      if (err.response?.status === 401) {
+        setError("Unable to load your reports right now. Please refresh or log in again if needed.");
+        setReports([]);
+      } else {
+        setError(err.response?.data?.message || "Error loading reports");
+      }
+    } finally {
+      setLoading(false);
+    }
   }, [isAuthenticated]);
 
   const handleDelete = useCallback(async (reportId) => {

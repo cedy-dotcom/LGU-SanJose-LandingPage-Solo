@@ -8,12 +8,21 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const isAdminRoute = useCallback((pathname) => {
+    return pathname.startsWith('/Dashboard') || pathname === '/Login';
+  }, []);
+
   // Check if user is already authenticated on mount
   const checkAuth = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
-      const response = await axiosInstance.get('/auth/check-auth', {
+      const pathname = typeof window !== 'undefined' ? window.location.pathname : '/';
+      const endpoint = isAdminRoute(pathname)
+        ? '/auth/check-admin-auth'
+        : '/auth/check-user-auth';
+
+      const response = await axiosInstance.get(endpoint, {
         withCredentials: true,
       });
 
@@ -31,7 +40,7 @@ export const AuthProvider = ({ children }) => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isAdminRoute]);
 
   useEffect(() => {
     checkAuth();

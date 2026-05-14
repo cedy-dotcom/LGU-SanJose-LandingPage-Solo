@@ -24,7 +24,7 @@ const Reports = () => {
   const { data: reportsData, isLoading, isError } = useReportsPaginated(page, limit, statusFilter, categoryFilter);
   const updateStatusMutation = useUpdateReportStatus();
   const deleteMutation = useDeleteReport();
-  const addCommentMutation = useAddComment();
+  const addCommentMutation = useAddComment('admin');
   const deleteCommentMutation = useDeleteComment();
 
   // Socket logic for real-time updates
@@ -519,13 +519,36 @@ const Reports = () => {
                     [...selectedReport.comments]
                       .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
                       .map((comment) => {
-                        const isOwnComment = !!comment.isAdmin;
+                        // Determine ownership: own when current user's id matches comment.userId or comment.admin.id
+                        const isCommentAdmin = Boolean(comment.admin) || Boolean(comment.isAdmin) || Boolean(comment.adminId);
+                        let isOwnComment = false;
+                        if (isCommentAdmin) {
+                          isOwnComment =
+                            currentUserIsAdmin &&
+                            ((comment.admin && comment.admin.id === user?.id) || comment.adminId === user?.id);
+                        } else {
+                          isOwnComment = (comment.user && comment.user.id === user?.id) || comment.userId === user?.id;
+                        }
+
+                        // Debugging: log comment and computed ownership
+                        // eslint-disable-next-line no-console
+                        console.debug('ADMIN_COMMENT_DEBUG', {
+                          commentId: comment.id,
+                          isAdminFlag: comment.isAdmin,
+                          adminObj: comment.admin,
+                          adminId: comment.adminId,
+                          userObj: comment.user,
+                          userId: comment.userId,
+                          computed: { isCommentAdmin, isOwnComment },
+                          currentUserId: user?.id,
+                        });
+
                         return (
-                          <div
-                            key={comment.id}
-                            className={`flex w-full ${isOwnComment ? "justify-end" : "justify-start"}`}
-                          >
-                            <div className={`relative group max-w-[85%] ${isOwnComment ? "flex flex-row-reverse items-start gap-2" : "flex items-start gap-2"}`}>
+                            <div
+                              key={comment.id}
+                              className={`flex w-full ${isOwnComment ? "justify-end" : "justify-start"}`}
+                            >
+                              <div className={`relative group max-w-[85%] ${isOwnComment ? "flex flex-row-reverse items-start gap-2" : "flex items-start gap-2"}`}>
                               <div
                                 className={`rounded-2xl px-4 py-2.5 shadow-sm transition-all duration-200 ${
                                   isOwnComment

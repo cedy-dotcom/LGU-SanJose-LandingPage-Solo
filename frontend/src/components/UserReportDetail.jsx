@@ -202,7 +202,7 @@ export default function UserReportDetail({ reportId, onDelete, onBack }) {
       const response = await axiosInstance.post(
         `/reports/${reportId}/comments`,
         { message: trimmed },
-        { withCredentials: true }
+        { withCredentials: true, headers: { 'x-auth-role': 'user' } }
       );
 
       if (response.data?.success && response.data.data) {
@@ -415,34 +415,67 @@ export default function UserReportDetail({ reportId, onDelete, onBack }) {
           ) : (
             <div className="space-y-3 flex flex-col">
               {sortedComments.map((comment) => {
-                const isOwnComment = currentUserIsAdmin
-                  ? !!comment.isAdmin
-                  : (!comment.isAdmin && comment.userId === user?.id);
+                // Determine author type robustly: prefer explicit `admin` object or `isAdmin` flag
+                const isCommentAdmin = Boolean(comment.admin) || Boolean(comment.isAdmin) || Boolean(comment.adminId);
+
+                let isOwnComment = false;
+                if (isCommentAdmin) {
+                  // Admin comments are 'own' only when current user is an admin and ids match
+                  isOwnComment = currentUserIsAdmin && comment.admin?.id === user?.id;
+                } else {
+                  // Regular user comments are own when the comment.userId matches logged-in user id
+                  isOwnComment = comment.userId === user?.id;
+                }
+
+                const authorName = isCommentAdmin
+                  ? comment.admin?.username || "Admin"
+                  : comment.user?.fullname || comment.user?.username || "User";
+
+                // Debug: log comment shape and computed ownership to browser console
+                // Remove or comment out after troubleshooting
+                // eslint-disable-next-line no-console
+                console.debug('COMMENT_DEBUG', {
+                  id: comment.id,
+                  isAdminFlag: comment.isAdmin,
+                  hasAdminObj: Boolean(comment.admin),
+                  adminId: comment.adminId,
+                  userId: comment.userId,
+                  computed: { isCommentAdmin, isOwnComment },
+                  currentUserId: user?.id,
+                  currentUserIsAdmin,
+                  comment,
+                });
+                const avatarInitial = authorName ? authorName.charAt(0).toUpperCase() : "U";
 
                 return (
                   <div
                     key={comment.id}
-                    className={`flex w-full ${
-                      isOwnComment ? "justify-end" : "justify-start"
-                    }`}
+                    className={`flex w-full ${isOwnComment ? "justify-end" : "justify-start"}`}
                   >
-                    <div
-                      className={`max-w-[85%] rounded-2xl px-3.5 py-2 ${
-                        isOwnComment
-                          ? "bg-teal-600 text-white rounded-br-none"
-                          : "bg-slate-100 text-slate-800 border border-slate-200 rounded-bl-none"
-                      }`}
-                    >
-                      <p className="text-xs leading-relaxed break-words overflow-wrap-anywhere whitespace-pre-wrap">
-                        {comment.message}
-                      </p>
-                      <p
-                        className={`mt-1 text-[9px] ${
-                          isOwnComment ? "text-teal-100 text-right" : "text-slate-400 text-left"
+                    <div className={`flex items-end gap-3 ${isOwnComment ? "flex-row-reverse" : ""}`}>
+                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white text-xs flex-shrink-0">
+                        <span className="font-semibold">{avatarInitial}</span>
+                      </div>
+
+                      <div
+                        className={`max-w-[70%] rounded-2xl px-3.5 py-2 ${
+                          isOwnComment
+                            ? "bg-teal-600 text-white rounded-br-none"
+                            : "bg-slate-100 text-slate-800 border border-slate-200 rounded-bl-none"
                         }`}
                       >
-                        {formatTime(comment.createdAt)}
-                      </p>
+                        {!isOwnComment && (
+                          <p className="text-[11px] font-semibold mb-1">{authorName}</p>
+                        )}
+
+                        <p className="text-xs leading-relaxed break-words overflow-wrap-anywhere whitespace-pre-wrap">
+                          {comment.message}
+                        </p>
+
+                        <p className={`mt-1 text-[9px] ${isOwnComment ? "text-teal-100 text-right" : "text-slate-400 text-left"}`}>
+                          {formatTime(comment.createdAt)}
+                        </p>
+                      </div>
                     </div>
                   </div>
                 );

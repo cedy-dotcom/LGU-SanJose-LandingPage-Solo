@@ -82,7 +82,7 @@ export const loginUser = async (req, res) => {
             return res.status(400).json({message: "Invalid username or password"});
         }
 
-        generateToken(user.id, res);
+        generateToken(user.id, res, 'user_jwt');
 
         res.status(200).json({
           message: "Login successful",
@@ -101,8 +101,8 @@ export const loginUser = async (req, res) => {
 
 export const logoutUser = (req, res) => {
     try {
-
-        res.clearCookie('jwt', '', {maxAge: 0, httpOnly: true, secure: process.env.NODE_ENV !== 'development', sameSite: 'lax'});
+        res.clearCookie('user_jwt', '', {maxAge: 0, httpOnly: true, secure: process.env.NODE_ENV !== 'development', sameSite: 'lax', path: '/'});
+        res.clearCookie('jwt', '', {maxAge: 0, httpOnly: true, secure: process.env.NODE_ENV !== 'development', sameSite: 'lax', path: '/'});
         res.status(200).json({message: "Logout successful"});
         
     } catch (error) {
@@ -113,30 +113,14 @@ export const logoutUser = (req, res) => {
 
 export const checkAuth = async (req, res) => {
     try {
-        
-        const userId = req.userId;
-
-        if(!userId) {
-            return res.status(401).json({message: "Unauthorized"});
-        }
-        const user = await prisma.user.findUnique({
-            where: {
-                id: userId
-            },
-            select: {
-                id: true,
-                username: true,
-                fullname: true,
-            }
-        });
-
-        if(!user) {
-            return res.status(401).json({message: "User not found"});
+        // If protectAdminOrUser ran, it has already populated req.user
+        if (!req.user) {
+            return res.status(401).json({ message: 'Unauthorized' });
         }
 
         res.status(200).json({
-            message: "Authenticated",
-            user
+            message: 'Authenticated',
+            user: req.user,
         });
     } catch (error) {
         console.error('Error in checkAuth controller:', error);
