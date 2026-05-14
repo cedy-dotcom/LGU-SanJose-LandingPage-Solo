@@ -20,6 +20,7 @@ import homepageRoute from "./routes/homepageRoute.js";
 import eventsRoute from "./routes/eventsRoute.js";
 import utilityLocationRoute from "./routes/utilityLocationRoute.js";
 import reportRoutes from "./routes/reportRoutes.js";
+import uploadRoute from "./routes/uploadRoute.js";
 import { protectRoutes } from "./middlewares/authMiddlewares.js";
 
 // Socket.IO
@@ -42,15 +43,38 @@ const io = new Server(server, {
 
 dotenv.config();
 
-app.use(cors({
-    origin: 'http://localhost:5173',
-    credentials: true
-}))
+// CORS configuration that's flexible for development (same hostname, port 5173)
+const corsOptions = {
+  origin: (origin, callback) => {
+    // Allow requests from any origin on port 5173 (frontend ports)
+    if (!origin || origin.includes(':5173')) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
+  credentials: true
+};
+
+app.use(cors(corsOptions))
 
 //Body Parsing Middlewares
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+
+// Add debugging middleware for cookies
+app.use((req, res, next) => {
+  if (req.path.includes('/api/reports')) {
+    console.log(`[${new Date().toISOString()}] ${req.method} ${req.path}`, {
+      origin: req.get('origin'),
+      hasJwtCookie: !!req.cookies.jwt,
+      allCookies: Object.keys(req.cookies),
+      credentials: req.headers.cookie ? 'sent' : 'not sent'
+    });
+  }
+  next();
+});
 
 // Serve the uploads folder as static
 app.use("/uploads", express.static(path.join(process.cwd(), "src/uploads")));
@@ -58,6 +82,7 @@ app.use("/uploads", express.static(path.join(process.cwd(), "src/uploads")));
 //API Public Routes
 app.use("/api/public", publicRoute);
 app.use("/api/map", mapRoute);
+app.use("/api/upload", uploadRoute);
 
 //API Admin Routes
 app.use('/api/auth', authRoutes);

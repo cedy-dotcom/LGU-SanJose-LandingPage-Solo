@@ -10,7 +10,7 @@ export const createReportSchema = z.object({
     (cat) => cat.trim() !== '',
     'Category cannot be empty'
   ),
-  photo: z.string().optional().nullable(),
+  photos: z.string().optional().nullable(),
 });
 
 // Update report validation

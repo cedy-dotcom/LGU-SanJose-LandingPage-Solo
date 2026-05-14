@@ -43,12 +43,12 @@ const AdminLayout = () => {
       )}
 
       {/* Sidebar */}
-      <div className="fixed lg:static left-0 top-0 h-full lg:h-screen z-50 lg:z-auto">
+      <div className="fixed left-0 top-16 lg:top-0 h-[calc(100vh-4rem)] lg:h-screen z-50">
         <Dashboard isOpen={sidebarOpen} onClose={closeSidebar} />
       </div>
 
       {/* Right Content */}
-      <div className="w-full mt-16 lg:mt-0 lg:flex-1 p-4 sm:p-6 min-h-[calc(100vh-4rem)] lg:min-h-screen overflow-y-auto">
+      <div className="w-full mt-16 lg:mt-0 lg:ml-80 p-4 sm:p-6 min-h-[calc(100vh-4rem)] lg:min-h-screen overflow-y-auto">
         <Outlet />
       </div>
     </div>

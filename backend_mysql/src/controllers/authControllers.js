@@ -22,7 +22,7 @@ export const login = async (req, res) => {
             return res.status(401).json({error: 'Invalid Credentials'});
         }
 
-        generateToken(admin.id, res);
+        generateToken(admin.id, res, 'admin_jwt');
 
         res.status(200).json({id: admin.id, username: admin.username, message: "Login Successfully"});
         
@@ -35,7 +35,8 @@ export const login = async (req, res) => {
 export const logout = async(_, res) => {
 
     try {
-        res.cookie('jwt', "", {maxAge: 0});
+        res.clearCookie('admin_jwt', '', {maxAge: 0, httpOnly: true, secure: process.env.NODE_ENV !== 'development', sameSite: 'lax', path: '/'});
+        res.clearCookie('jwt', '', {maxAge: 0, httpOnly: true, secure: process.env.NODE_ENV !== 'development', sameSite: 'lax', path: '/'});
         res.status(200).json({message: "Logout Successfully"})
     } catch (error) {
         console.log('Error in logout controller', error);
@@ -45,5 +46,31 @@ export const logout = async(_, res) => {
 }
 
 export const checkAuth = async (req, res) => {
-    res.status(200).json({message: "Hello", id: req.id});
+    try {
+        const userId = req.userId;
+
+        if(!userId) {
+            return res.status(401).json({message: "Unauthorized"});
+        }
+
+        const admin = await prisma.admin.findUnique({
+            where: { id: userId },
+            select: {
+                id: true,
+                username: true,
+            }
+        });
+
+        if(!admin) {
+            return res.status(401).json({message: "Admin not found"});
+        }
+
+        res.status(200).json({
+            message: "Authenticated",
+            user: admin
+        });
+    } catch (error) {
+        console.error('Error in checkAuth controller:', error);
+        res.status(500).json({error: 'Internal server error'});
+    }
 }

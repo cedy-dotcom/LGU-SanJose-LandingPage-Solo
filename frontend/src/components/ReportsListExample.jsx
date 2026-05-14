@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useReportSocket } from '@/hooks/useReportSocket';
+import { useAuth } from '@/hooks/useAuth';
 
 /**
  * Example: Reports List Component with Real-time Updates
@@ -15,9 +16,10 @@ export function ReportsListExample() {
   const [loading, setLoading] = useState(true);
   const [connectionStatus, setConnectionStatus] = useState('Connecting...');
 
-  // Get user info from localStorage/auth context
-  const userId = localStorage.getItem('userId') || 'guest';
-  const userRole = localStorage.getItem('userRole') || 'user';
+  // Get user info from auth context
+  const { user } = useAuth();
+  const userId = user?.id || 'guest';
+  const userRole = user?.role || 'user';
 
   // Setup Socket.IO connection and listeners
   const {
@@ -123,7 +125,7 @@ export function ReportsListExample() {
                 <span className="inline-block rounded bg-gray-100 px-3 py-1 text-sm">
                   {report.status}
                 </span>
-                <span className="text-sm text-gray-500">By {report.user.username}</span>
+                <span className="text-sm text-gray-500">By {report.user.fullname}</span>
               </div>
             </div>
           ))}

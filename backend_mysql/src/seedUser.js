@@ -10,11 +10,12 @@ const seed = async () => {
 
     if(existingUser) return console.log('User username already exists.');
 
+    const FULLNAME = process.env.USER_FULLNAME || '';
     const USERNAME = process.env.USER_USERNAME || '';
     const PASSWORD = process.env.USER_PASSWORD || '';
 
-    if(!USERNAME || !PASSWORD){
-        console.log("User username or password not set in ENV.");
+    if(!FULLNAME || !USERNAME || !PASSWORD){
+        console.log("User fullname, username or password not set in ENV.");
         process.exit(1);
     }
 
@@ -23,6 +24,7 @@ const seed = async () => {
 
     const user = await prisma.user.create({
         data: {
+            fullname: FULLNAME,
             username: USERNAME,
             password: hashedPassword
         }
@@ -30,6 +32,7 @@ const seed = async () => {
 
     console.log('User account created successfully');
     console.log('ID: ', user.id);
+    console.log('Full Name: ', user.fullname);
     console.log('Username: ', user.username);
 
     

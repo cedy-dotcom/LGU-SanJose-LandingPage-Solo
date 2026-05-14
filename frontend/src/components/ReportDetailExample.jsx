@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useReportSocket } from '@/hooks/useReportSocket';
+import { useAuth } from '@/hooks/useAuth';
 
 /**
  * Example: Report Detail Component with Real-time Comments
@@ -18,10 +19,10 @@ export function ReportDetailExample({ reportId }) {
   const [isPosting, setIsPosting] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState('Connecting...');
 
-  // Get user info from localStorage/auth context
-  const userId = localStorage.getItem('userId') || 'guest';
-  const userRole = localStorage.getItem('userRole') || 'user';
-  const token = localStorage.getItem('token') || '';
+  // Get user info from auth context
+  const { user } = useAuth();
+  const userId = user?.id || 'guest';
+  const userRole = user?.role || 'user';
 
   // Setup Socket.IO connection and listeners
   const {
@@ -189,7 +190,7 @@ export function ReportDetailExample({ reportId }) {
         )}
 
         <div className="text-sm text-gray-500">
-          <p>By {report.user.username}</p>
+          <p>By {report.user.fullname}</p>
           <p>Created: {new Date(report.createdAt).toLocaleString()}</p>
           {report.updatedAt !== report.createdAt && (
             <p>Updated: {new Date(report.updatedAt).toLocaleString()}</p>
@@ -235,7 +236,7 @@ export function ReportDetailExample({ reportId }) {
                 className="rounded-lg border border-gray-200 p-4"
               >
                 <div className="mb-2 flex items-center gap-2">
-                  <span className="font-semibold">{comment.user.username}</span>
+                  <span className="font-semibold">{comment.user.fullname}</span>
                   {comment.isAdmin && (
                     <span className="inline-block rounded bg-red-100 px-2 py-0.5 text-xs text-red-800">
                       Admin

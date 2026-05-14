@@ -1,4 +1,6 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { AuthProvider } from "./contexts/AuthContext";
+import AuthErrorBoundary from "./components/AuthErrorBoundary";
 import CentralSector from "./components/Sector/CentralSector";
 import GulfSector from "./components/Sector/GulfSector";
 import RangasSector from "./components/Sector/RangasSector";
@@ -44,6 +46,8 @@ import PublicRoute from "./components/routes/publicRoutes";
 import ProtectedRoute from "./components/routes/ProtectedRoute";
 import FloatingChatBubble from "./components/FloatingChatBubble";
 import Reports from "./components/Admin/Reports";
+import UserDashboard from "./components/UserDashboard";
+import UserReportDetail from "./components/UserReportDetail";
 
 
 function App() {
@@ -52,11 +56,25 @@ function App() {
 
  
   return (
-    <Router>
-      <Routes>
+    <AuthErrorBoundary>
+      <AuthProvider>
+        <Router>
+          <Routes>
 
         {/* LOGIN PAGE (No Header & Footer) */}
         <Route path="/Login" element={<PublicRoute><Login /></PublicRoute>} />
+
+        {/* USER DASHBOARD (With Header & Footer) */}
+        <Route
+          path="/user-dashboard"
+          element={
+            <>
+              <Header />
+              <UserDashboard />
+              <Footer />
+            </>
+          }
+        />
 
         {/* ADMIN DASHBOARD WITH NESTED ROUTES */}
         <Route path="/Dashboard" element={<ProtectedRoute><AdminLayout /></ProtectedRoute>}>
@@ -105,6 +123,7 @@ function App() {
                 <Route path="/OnlineServices" element={<OnlineServices />} />
                 <Route path="/SocialServices" element={<SocialServices />} />
                 <Route path="/CivilRegistryServices" element={<CivilRegistryServices />} />
+                <Route path="/reports/:reportId" element={<UserReportDetail />} />
 
                 <Route path="/CentralSector/CentralOfficials/:barangayId" element={<CentralPublicOfficials/>} />
                 <Route path="/GulfSector/GulfOfficials/:barangayId" element={<GulfPublicOfficials/>} />
@@ -118,7 +137,9 @@ function App() {
         />
 
       </Routes>
-    </Router>
+      </Router>
+      </AuthProvider>
+    </AuthErrorBoundary>
   );
 }
 

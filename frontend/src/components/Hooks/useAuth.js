@@ -34,7 +34,7 @@ export const useCheckAuth = () => {
     return useQuery({
         queryKey: ['checkAuth'],
         queryFn: async () => {
-            const response = await axiosInstance.get('/auth/check');
+      const response = await axiosInstance.get('/auth/check-admin-auth');
             return response.data;
         },
     })

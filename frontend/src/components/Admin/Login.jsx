@@ -2,6 +2,7 @@ import { useState } from "react";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import bgImage from "/src/assets/test.jpg";
 import { useSignIn } from "../Hooks/useAuth.js";
+import { useAuth } from "../../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 
 function Login() {
@@ -11,6 +12,7 @@ function Login() {
 
   const navigate = useNavigate();
   const mutation = useSignIn();
+  const { checkAuth } = useAuth();
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -20,7 +22,13 @@ function Login() {
     mutation.mutate(
       { username, password },
       {
-        onSuccess: () => {
+        onSuccess: async () => {
+          try {
+            // Populate global auth state
+            await checkAuth();
+          } catch (e) {
+            // ignore
+          }
           navigate("/Dashboard/hero");
         },
         onError: (err) => {
