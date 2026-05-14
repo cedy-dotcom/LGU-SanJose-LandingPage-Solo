@@ -5,7 +5,6 @@ import {
   emitReportUpdated,
   emitReportDeleted,
   emitCommentAdded,
-  emitCommentDeleted,
 } from '../socket/reportSocket.js';
 
 // Get all reports with pagination and filtering
@@ -373,37 +372,6 @@ export const getReportComments = async (req, res) => {
   } catch (error) {
     console.error('Error fetching comments:', error);
     res.status(500).json({ success: false, message: 'Failed to fetch comments', error: error.message });
-  }
-};
-
-// Delete comment
-export const deleteComment = async (req, res) => {
-  try {
-    const { id, commentId } = req.params;
-
-    const comment = await prisma.reportComment.findUnique({ where: { id: commentId } });
-
-    if (!comment) {
-      return res.status(404).json({ success: false, message: 'Comment not found' });
-    }
-
-    if (comment.userId !== req.userId && req.user.fullname) {
-      // User is not the comment author, and they're a regular user (have fullname), so deny
-      return res.status(403).json({ success: false, message: 'Not authorized to delete this comment' });
-    }
-
-    await prisma.reportComment.delete({ where: { id: commentId } });
-
-    // Emit real-time event to all connected clients
-    const io = req.app.get('io');
-    if (io) {
-      emitCommentDeleted(io, id, commentId);
-    }
-
-    res.status(200).json({ success: true, message: 'Comment deleted successfully' });
-  } catch (error) {
-    console.error('Error deleting comment:', error);
-    res.status(500).json({ success: false, message: 'Failed to delete comment', error: error.message });
   }
 };
 

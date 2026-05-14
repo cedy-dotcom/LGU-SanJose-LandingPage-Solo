@@ -10,7 +10,6 @@ import {
   deleteReport,
   addComment,
   getReportComments,
-  deleteComment,
   getUserReports,
 } from '../controllers/reportController.js';
 
@@ -31,8 +30,5 @@ router.get('/:id/comments', getReportComments);
 // Routes for admin or user (admin can do all, user can only do their own)
 router.put('/:id', protectAdminOrUser, updateReport);
 router.delete('/:id', protectAdminOrUser, deleteReport);
-
-// Admin or user protected routes (comment author or admin can delete)
-router.delete('/:id/comments/:commentId', protectAdminOrUser, deleteComment);
 
 export default router;

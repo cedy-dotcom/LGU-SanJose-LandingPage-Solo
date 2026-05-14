@@ -1,7 +1,7 @@
 
 
 import { useState, useEffect } from 'react';
-import { useReportsPaginated, useUpdateReportStatus, useDeleteReport, useAddComment, useDeleteComment } from '../../hooks/useReports';
+import { useReportsPaginated, useUpdateReportStatus, useDeleteReport, useAddComment } from '../../hooks/useReports';
 import { formatDistanceToNow } from 'date-fns';
 import { Loader2, Trash2, MessageCircle, X, Filter, Eye, Send, Clock as ClockIcon, ChevronDown, ChevronUp } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
@@ -25,8 +25,6 @@ const Reports = () => {
   const updateStatusMutation = useUpdateReportStatus();
   const deleteMutation = useDeleteReport();
   const addCommentMutation = useAddComment('admin');
-  const deleteCommentMutation = useDeleteComment();
-
   // Socket logic for real-time updates
   const { onCommentAdded, onCommentRemoved, onReportUpdated } = useReportSocket(selectedReportId, user?.id, 'admin');
 
@@ -132,16 +130,6 @@ const Reports = () => {
     } catch (error) {
       showNotification('Failed to add comment', 'error');
       console.error('Error adding comment:', error);
-    }
-  };
-
-  const handleDeleteComment = async (reportId, commentId) => {
-    try {
-      await deleteCommentMutation.mutateAsync({ reportId, commentId });
-      showNotification('Comment deleted successfully');
-    } catch (error) {
-      showNotification('Failed to delete comment', 'error');
-      console.error('Error deleting comment:', error);
     }
   };
 
@@ -573,16 +561,6 @@ const Reports = () => {
                                 </div>
                               </div>
                               
-                              {/* Delete Button - Only visible on hover */}
-                              <Button
-                                variant="ghost"
-                                size="icon-xs"
-                                onClick={() => handleDeleteComment(selectedReport.id, comment.id)}
-                                disabled={deleteCommentMutation.isPending}
-                                className={`opacity-0 group-hover:opacity-100 transition-opacity h-6 w-6 rounded-full bg-slate-100 hover:bg-red-50 hover:text-red-600 ${isOwnComment ? "mr-1" : "ml-1"}`}
-                              >
-                                <X className="w-3 h-3" />
-                              </Button>
                             </div>
                           </div>
                         );

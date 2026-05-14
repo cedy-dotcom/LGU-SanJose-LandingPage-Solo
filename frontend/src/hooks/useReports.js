@@ -115,21 +115,6 @@ export const useAddComment = (authRole = 'user') => {
   });
 };
 
-// Delete comment
-export const useDeleteComment = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async ({ reportId, commentId }) => {
-      await axiosInstance.delete(`/reports/${reportId}/comments/${commentId}`);
-    },
-    onSuccess: (_, { reportId }) => {
-      queryClient.invalidateQueries({ queryKey: ['report', reportId] });
-      queryClient.invalidateQueries({ queryKey: ['reports'] });
-    },
-  });
-};
-
 // Delete report
 export const useDeleteReport = () => {
   const queryClient = useQueryClient();
