@@ -299,10 +299,10 @@ export default function UserReportDetail({ reportId, onDelete, onBack }) {
         <div className="px-4 py-4 border-b border-slate-100">
           {/* Title + Status + Delete */}
           <div className="flex items-start justify-between gap-2">
-            <h2 className="min-w-0 flex-1 text-sm font-bold text-slate-900 leading-snug break-words overflow-wrap-anywhere">
+            <h2 className="min-w-0 flex-1 text-sm font-bold text-slate-900 leading-snug wrap-break-word overflow-wrap-anywhere">
               {report.title}
             </h2>
-            <div className="flex items-center gap-1.5 flex-shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0">
               <span
                 className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${statusConfig.color}`}
               >
@@ -347,7 +347,7 @@ export default function UserReportDetail({ reportId, onDelete, onBack }) {
           )}
 
           {/* Description */}
-          <p className="mt-2 text-xs text-slate-600 leading-relaxed break-words overflow-wrap-anywhere whitespace-pre-wrap">
+          <p className="mt-2 text-xs text-slate-600 leading-relaxed wrap-break-word overflow-wrap-anywhere whitespace-pre-wrap">
             {report.description}
           </p>
 
@@ -376,7 +376,7 @@ export default function UserReportDetail({ reportId, onDelete, onBack }) {
                   key={src}
                   src={src}
                   alt="Attachment"
-                  className="h-20 w-28 rounded-lg object-cover flex-shrink-0 border border-slate-200"
+                  className="h-20 w-28 rounded-lg object-cover shrink-0 border border-slate-200"
                 />
               ))}
             </div>
@@ -453,7 +453,7 @@ export default function UserReportDetail({ reportId, onDelete, onBack }) {
                     className={`flex w-full ${isOwnComment ? "justify-end" : "justify-start"}`}
                   >
                     <div className={`flex items-end gap-3 ${isOwnComment ? "flex-row-reverse" : ""}`}>
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white text-xs flex-shrink-0">
+                      <div className="w-8 h-8 rounded-full bg-linear-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white text-xs shrink-0">
                         <span className="font-semibold">{avatarInitial}</span>
                       </div>
 
@@ -468,7 +468,7 @@ export default function UserReportDetail({ reportId, onDelete, onBack }) {
                           <p className="text-[11px] font-semibold mb-1">{authorName}</p>
                         )}
 
-                        <p className="text-xs leading-relaxed break-words overflow-wrap-anywhere whitespace-pre-wrap">
+                        <p className="text-xs leading-relaxed wrap-break-word overflow-wrap-anywhere whitespace-pre-wrap">
                           {comment.message}
                         </p>
 
@@ -487,7 +487,7 @@ export default function UserReportDetail({ reportId, onDelete, onBack }) {
       </div>
 
       {/* ── Fixed reply input at bottom ── */}
-      <div className="flex-shrink-0 border-t border-slate-200 bg-white px-4 py-3">
+      <div className="shrink-0 border-t border-slate-200 bg-white px-4 py-3">
         <form onSubmit={handleReplySubmit} className="flex items-end gap-2">
           <div className="flex-1 min-w-0">
             <textarea
@@ -501,14 +501,14 @@ export default function UserReportDetail({ reportId, onDelete, onBack }) {
               }}
               placeholder="Write a reply…"
               rows={1}
-              className="w-full min-h-[36px] max-h-[80px] resize-none rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-teal-400 focus:ring-1 focus:ring-teal-200"
+              className="w-full min-h-9 max-h-20 resize-none rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-teal-400 focus:ring-1 focus:ring-teal-200"
               disabled={isPosting}
             />
           </div>
           <button
             type="submit"
             disabled={isPosting || !replyMessage.trim()}
-            className="rounded-full bg-teal-600 p-2.5 text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:bg-slate-300 flex-shrink-0"
+            className="rounded-full bg-teal-600 p-2.5 text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:bg-slate-300 shrink-0"
             title="Send reply"
           >
             <Send size={14} />

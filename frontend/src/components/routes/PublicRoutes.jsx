@@ -7,7 +7,7 @@ const PublicRoute = ({ children }) => {
   if (isLoading) return <div>Loading...</div>;
 
   if (data) {
-    return <Navigate to="/dashboard/homepage" replace />;
+    return <Navigate to="/Dashboard/hero" replace />;
   }
 
   return children;

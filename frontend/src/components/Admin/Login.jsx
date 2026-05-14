@@ -8,7 +8,7 @@ import { useNavigate } from "react-router-dom";
 function Login() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState(""); // 👈 error state
+  const [error, setError] = useState(""); // 
 
   const navigate = useNavigate();
   const mutation = useSignIn();
@@ -26,6 +26,7 @@ function Login() {
           try {
             // Populate global auth state
             await checkAuth();
+          // eslint-disable-next-line no-unused-vars
           } catch (e) {
             // ignore
           }
@@ -34,7 +35,7 @@ function Login() {
         onError: (err) => {
           const message =
             err.response?.data?.error || "Invalid username or password";
-          setError(message); // 👈 show error
+          setError(message); 
         },
       }
     );
@@ -65,7 +66,7 @@ function Login() {
             Enter your credentials to access your account.
           </h3>
 
-          {/* ❗ ERROR MESSAGE */}
+          {/* ERROR MESSAGE */}
           {error && (
             <div className="text-red-400 text-sm text-center font-semibold">
               {error}

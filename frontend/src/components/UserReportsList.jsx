@@ -2,10 +2,11 @@ import React, { useEffect, useState, useCallback } from "react";
 import { AlertCircle, RotateCcw } from "lucide-react";
 import axiosInstance from "../lib/axios";
 import { useAuth } from "../hooks/useAuth";
+import { useReportSocket } from "../hooks/useReportSocket";
 import UserReportCard from "./UserReportCard";
 
 export default function UserReportsList({ onSelectReport }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -67,9 +68,46 @@ export default function UserReportsList({ onSelectReport }) {
     }
   }, [confirmDeleteId]);
 
+  const { onCommentAdded, onCommentRemoved, onReportUpdated, onReportDeleted, offCommentAdded, offCommentRemoved, offReportUpdated, offReportDeleted } = useReportSocket(null, user?.id, "user");
+
+  const getUnreadReplyCount = useCallback((report) => {
+    if (!report?.comments?.length) return 0;
+
+    const lastSeenRaw = localStorage.getItem(`report-last-seen-user:${report.id}`);
+    const lastSeenTime = lastSeenRaw ? new Date(lastSeenRaw).getTime() : 0;
+
+    return report.comments.filter((comment) => {
+      const isAdminComment = Boolean(comment.admin) || Boolean(comment.isAdmin) || Boolean(comment.adminId);
+      return isAdminComment && new Date(comment.createdAt).getTime() > lastSeenTime;
+    }).length;
+  }, []);
+
+  const handleSelectReport = useCallback((report) => {
+    localStorage.setItem(`report-last-seen-user:${report.id}`, new Date().toISOString());
+    onSelectReport?.(report.id);
+  }, [onSelectReport]);
+
   useEffect(() => {
     fetchUserReports();
   }, [fetchUserReports]);
+
+  useEffect(() => {
+    const refreshReports = () => {
+      fetchUserReports();
+    };
+
+    onCommentAdded(refreshReports);
+    onCommentRemoved(refreshReports);
+    onReportUpdated(refreshReports);
+    onReportDeleted(refreshReports);
+
+    return () => {
+      offCommentAdded();
+      offCommentRemoved();
+      offReportUpdated();
+      offReportDeleted();
+    };
+  }, [fetchUserReports, onCommentAdded, onCommentRemoved, onReportUpdated, onReportDeleted, offCommentAdded, offCommentRemoved, offReportUpdated, offReportDeleted]);
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-slate-50">
@@ -142,7 +180,8 @@ export default function UserReportsList({ onSelectReport }) {
               <UserReportCard
                 key={report.id}
                 report={report}
-                onSelect={onSelectReport}
+                unreadCount={getUnreadReplyCount(report)}
+                onSelect={() => handleSelectReport(report)}
                 onDelete={handleDelete}
               />
             ))}

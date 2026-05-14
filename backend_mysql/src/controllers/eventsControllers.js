@@ -20,6 +20,7 @@ const getEvents = async (req, res) => {
               eventStatus: true,
               category: true,
               featured: true,
+              publishAt: true,
               latitude: true,
               longitude: true,
               removeAt: true,
@@ -83,11 +84,22 @@ const addEvents = async (req, res) => {
             return res.status(400).json({ message: "Title, Date, and Venue are required!" });
         }
 
+        if (!latitude || !longitude) {
+            if (req.file) fs.unlinkSync(req.file.path);
+            return res.status(400).json({ message: "Latitude and Longitude are required!" });
+        }
+
         const photoPath = req.file ? `/uploads/${req.file.filename}` : null;
         const dateObj = new Date(date);
-        
-        // Auto-set endDate to same as date if not provided
-        const endDateObj = endDate && endDate.trim() ? new Date(endDate) : dateObj;
+        const endDateObj = endDate && typeof endDate === 'string' && endDate.trim() ? new Date(endDate) : dateObj;
+
+        if (removeAt) {
+            const removeAtObj = new Date(removeAt);
+            if (removeAtObj <= endDateObj) {
+                if (req.file) fs.unlinkSync(req.file.path);
+                return res.status(400).json({ message: "Remove At must be after the event ends!" });
+            }
+        }
 
         const events = await prisma.events.create({
             data: {
@@ -103,8 +115,8 @@ const addEvents = async (req, res) => {
                 featured: featured === "true" || featured === true,
                 publishAt: publishAt ? new Date(publishAt) : null,
                 removeAt: removeAt ? new Date(removeAt) : null,
-                latitude: latitude ? parseFloat(latitude) : null,
-                longitude: longitude ? parseFloat(longitude) : null
+                latitude: parseFloat(latitude),
+                longitude: parseFloat(longitude)
             }
         });
 
@@ -211,6 +223,31 @@ const updateEvents = async (req, res) => {
         // Convert featured string to boolean
         if ("featured" in updateData && updateData.featured !== null) {
             updateData.featured = updateData.featured === "true" || updateData.featured === true;
+        }
+
+        // Convert latitude and longitude to floats
+        if (updateData.latitude) {
+            updateData.latitude = parseFloat(updateData.latitude);
+        } else if (updateData.latitude === "") {
+            updateData.latitude = null;
+        }
+
+        if (updateData.longitude) {
+            updateData.longitude = parseFloat(updateData.longitude);
+        } else if (updateData.longitude === "") {
+            updateData.longitude = null;
+        }
+
+        if (updateData.latitude === null || updateData.longitude === null) {
+            return res.status(400).json({ message: "Latitude and Longitude are required!" });
+        }
+
+        if (updateData.removeAt && updateData.endDate) {
+            const removeAtDate = new Date(updateData.removeAt);
+            const endDateDate = new Date(updateData.endDate);
+            if (removeAtDate <= endDateDate) {
+                return res.status(400).json({ message: "Remove At must be after the event ends!" });
+            }
         }
 
         if (req.file) {

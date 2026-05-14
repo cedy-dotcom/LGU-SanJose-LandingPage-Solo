@@ -61,9 +61,6 @@ function App() {
         <Router>
           <Routes>
 
-        {/* LOGIN PAGE (No Header & Footer) */}
-        <Route path="/Login" element={<PublicRoute><Login /></PublicRoute>} />
-
         {/* USER DASHBOARD (With Header & Footer) */}
         <Route
           path="/user-dashboard"
@@ -75,6 +72,9 @@ function App() {
             </>
           }
         />
+
+        {/* LOGIN PAGE (No Header & Footer) */}
+        <Route path="/Login" element={<PublicRoute><Login /></PublicRoute>} />
 
         {/* ADMIN DASHBOARD WITH NESTED ROUTES */}
         <Route path="/Dashboard" element={<ProtectedRoute><AdminLayout /></ProtectedRoute>}>

@@ -260,43 +260,7 @@ function ClearNavigationButton({ navigationRoute, onClear }) {
 }
 
 // Route Preference Button Component
-function RoutePreferenceButton({ navigationRoute, routePreference, setRoutePreference }) {
-  const [showMenu, setShowMenu] = useState(false);
 
-  if (!navigationRoute) return null;
-
-  return (
-    <div className="absolute bottom-40 right-4 z-9999">
-      <button
-        onClick={() => setShowMenu(!showMenu)}
-        className="bg-white p-2 px-3 rounded-lg shadow-lg hover:shadow-xl transition-all text-sm font-semibold border border-gray-300 hover:bg-gray-50"
-        title="Route preference"
-      >
-        🛣️ Route
-      </button>
-
-      {showMenu && (
-        <div className="absolute bottom-full right-0 mb-2 bg-white border border-gray-300 rounded-lg shadow-lg w-48 overflow-hidden">
-          {/* Route Preference Options */}
-          <div className="p-2">
-            <label className="block text-xs font-semibold text-gray-700 mb-2">Route Type:</label>
-            <select
-              value={routePreference}
-              onChange={(e) => {
-                setRoutePreference(e.target.value);
-                setShowMenu(false);
-              }}
-              className="w-full px-2 py-1.5 border border-gray-300 rounded text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="shortest">Shortest Route</option>
-              <option value="mainroads">Main Roads First</option>
-            </select>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
 
 // Boundary Layer Component - Renders GeoJSON boundary
 function BoundaryLayer() {
@@ -407,7 +371,6 @@ function CityMap() {
   const [navigationRoute, setNavigationRoute] = useState(null);
   const [navigationUserLocation, setNavigationUserLocation] = useState(null);
   const [routeLoading, setRouteLoading] = useState(false);
-  const [routePreference, setRoutePreference] = useState("shortest"); // shortest, mainroads
   const sectionRef = useRef(null);
 
   // Scroll to section on mount
@@ -446,19 +409,23 @@ function CityMap() {
     let filtered = {
       barangays: mapData.barangays || [],
       tourism: mapData.tourism || [],
+      events: mapData.events || [],
       utilityLocations: mapData.utilityLocations || [],
     };
 
     if (selectedCategory !== "all") {
       if (selectedCategory === "barangay") {
-        filtered = { barangays: filtered.barangays, tourism: [], utilityLocations: [] };
+        filtered = { barangays: filtered.barangays, tourism: [], events: [], utilityLocations: [] };
       } else if (selectedCategory === "tourism") {
-        filtered = { barangays: [], tourism: filtered.tourism, utilityLocations: [] };
+        filtered = { barangays: [], tourism: filtered.tourism, events: [], utilityLocations: [] };
+      } else if (selectedCategory === "event") {
+        filtered = { barangays: [], tourism: [], events: filtered.events, utilityLocations: [] };
       } else {
         // Utility locations by type
         filtered = { 
           barangays: [], 
           tourism: [], 
+          events: [],
           utilityLocations: filtered.utilityLocations.filter(u => u.type === selectedCategory) 
         };
       }
@@ -468,48 +435,7 @@ function CityMap() {
     setSelectedMarker(null);
   }, [selectedCategory, mapData]);
 
-  // Re-fetch route when preference changes during active navigation
-  useEffect(() => {
-    if (!navigationUserLocation || !selectedMarker) return;
 
-    const refetchRoute = async () => {
-      const { latitude, longitude } = navigationUserLocation;
-      const { latitude: destLat, longitude: destLng } = selectedMarker;
-
-      try {
-        let osrmUrl;
-
-        if (routePreference === "shortest") {
-          // Fetch shortest/direct route
-          osrmUrl = `https://router.project-osrm.org/route/v1/driving/${longitude},${latitude};${destLng},${destLat}?overview=full&geometries=geojson&steps=true`;
-        } else if (routePreference === "mainroads") {
-          // Fetch route via waypoint to force alternative path
-          const midLat = (latitude + destLat) / 2;
-          const midLng = (longitude + destLng) / 2;
-          const offsetLat = midLat + 0.005;
-          
-          osrmUrl = `https://router.project-osrm.org/route/v1/driving/${longitude},${latitude};${midLng},${offsetLat};${destLng},${destLat}?overview=full&geometries=geojson&steps=true`;
-        }
-
-        const response = await fetch(osrmUrl);
-        const data = await response.json();
-
-        if (data.routes && data.routes.length > 0) {
-          const route = data.routes[0];
-          const coordinates = route.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
-          const distance = (route.distance / 1000).toFixed(2);
-          const duration = Math.round(route.duration / 60);
-
-          setNavigationRoute(coordinates);
-          console.log(`Route updated: ${distance}km, ${duration}min (${routePreference})`);
-        }
-      } catch (error) {
-        console.error("Error refetching route:", error);
-      }
-    };
-
-    refetchRoute();
-  }, [routePreference, navigationUserLocation, selectedMarker]);
 
   // Handle Search
   const handleSearch = async (e) => {
@@ -522,12 +448,68 @@ function CityMap() {
       return;
     }
 
+    // Try quick client-side match first for instant feedback
     try {
-      const { data } = await axiosInstance.get(`/map/search?query=${value}`);
+      const q = value.toLowerCase();
+      const all = [];
+      if (mapData) {
+        (mapData.barangays || []).forEach(b => all.push({ ...b, name: b.name || b.title || '', address: b.address || '', type: 'barangay' }));
+        (mapData.tourism || []).forEach(t => all.push({ ...t, name: t.title || t.name || '', synopsis: t.synopsis || '', type: 'tourism' }));
+        (mapData.events || []).forEach(ev => all.push({ ...ev, name: ev.title || '', venue: ev.venue || '', type: 'event' }));
+        (mapData.utilityLocations || []).forEach(u => all.push({ ...u, name: u.name || '', address: u.address || '', type: 'utility' }));
+      }
+
+      const localMatches = all.filter(item => {
+        const hay = (`${item.name || ''} ${item.title || ''} ${item.synopsis || ''} ${item.venue || ''} ${item.address || ''}`).toLowerCase();
+        return hay.includes(q);
+      }).slice(0, 10);
+
+      if (localMatches.length > 0) {
+        setSearchResults(localMatches);
+        setShowSearchResults(true);
+        return;
+      }
+
+      // Fallback to server search
+      const { data } = await axiosInstance.get(`/map/search?query=${encodeURIComponent(value)}`);
       setSearchResults(data.results || []);
       setShowSearchResults(true);
     } catch (error) {
       console.error("Error searching:", error);
+    }
+  };
+
+  const fetchSearchResults = async (value) => {
+    if (!value || !value.trim()) return [];
+    try {
+      const { data } = await axiosInstance.get(`/map/search?query=${encodeURIComponent(value)}`);
+      return data.results || [];
+    } catch (err) {
+      console.error('Search fetch failed', err);
+      return [];
+    }
+  };
+
+  const handleSearchKeyDown = async (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+
+    if (searchResults.length > 0) {
+      const first = searchResults[0];
+      setSelectedMarker(first);
+      setShowSearchResults(false);
+      setSearchQuery('');
+      setSidebarOpen(true);
+      return;
+    }
+
+    // If no client-side results yet, fetch from server and select first
+    const results = await fetchSearchResults(searchQuery);
+    if (results.length > 0) {
+      setSelectedMarker(results[0]);
+      setShowSearchResults(false);
+      setSearchQuery('');
+      setSidebarOpen(true);
     }
   };
 
@@ -554,20 +536,24 @@ function CityMap() {
         if (destination.latitude && destination.longitude) {
           try {
             // OSRM API expects longitude first, then latitude
-            let osrmUrl;
+            let startLng = longitude;
+            let startLat = latitude;
 
-            if (routePreference === "shortest") {
-              // Fetch shortest/direct route
-              osrmUrl = `https://router.project-osrm.org/route/v1/driving/${longitude},${latitude};${destination.longitude},${destination.latitude}?overview=full&geometries=geojson&steps=true`;
-            } else if (routePreference === "mainroads") {
-              // Fetch route via waypoint to force alternative path (usually main roads)
-              const midLat = (latitude + destination.latitude) / 2;
-              const midLng = (longitude + destination.longitude) / 2;
-              const offsetLat = midLat + 0.005; // Small offset to force different route
-              
-              osrmUrl = `https://router.project-osrm.org/route/v1/driving/${longitude},${latitude};${midLng},${offsetLat};${destination.longitude},${destination.latitude}?overview=full&geometries=geojson&steps=true`;
+            // Snap user location to nearest road
+            try {
+              const nearestResponse = await fetch(`https://router.project-osrm.org/nearest/v1/driving/${longitude},${latitude}`);
+              const nearestData = await nearestResponse.json();
+              if (nearestData.waypoints && nearestData.waypoints.length > 0) {
+                const snappedLocation = nearestData.waypoints[0].location;
+                startLng = snappedLocation[0];
+                startLat = snappedLocation[1];
+              }
+            } catch (snapError) {
+              console.warn("Could not snap to road, using original location", snapError);
             }
-
+            
+            // Fetch shortest route from snapped location
+            const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${startLng},${startLat};${destination.longitude},${destination.latitude}?overview=full&geometries=geojson&steps=true`;
             const response = await fetch(osrmUrl);
             const data = await response.json();
 
@@ -580,7 +566,7 @@ function CityMap() {
 
               setNavigationRoute(coordinates);
 
-              console.log(`Route: ${distance}km, ${duration}min (${routePreference})`);
+              console.log(`Route: ${distance}km, ${duration}min`);
             } else {
               throw new Error("No route found");
             }
@@ -622,6 +608,7 @@ function CityMap() {
     const locations = [
       ...(filteredData.barangays || []).map((b) => ({ ...b, type: "barangay" })),
       ...(filteredData.tourism || []).map((t) => ({ ...t, type: "tourism" })),
+      ...(filteredData.events || []).map((e) => ({ ...e, type: "event" })),
       ...(filteredData.utilityLocations || []).map((u) => ({ ...u, type: "utility" })),
     ];
 
@@ -682,6 +669,7 @@ function CityMap() {
                 placeholder="Search locations..."
                 value={searchQuery}
                 onChange={handleSearch}
+                onKeyDown={handleSearchKeyDown}
                 className={`w-full px-4 py-2 border rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm ${
                   !satelliteMode
                     ? "bg-gray-800 border-gray-600 text-white placeholder-gray-400"
@@ -854,14 +842,11 @@ function CityMap() {
                   )}
                 </div>
 
-                <div className="flex gap-2 pt-2">
-                  <button className="flex-1 bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600 transition-all text-sm font-semibold">
-                    Details
-                  </button>
+                <div className="pt-2">
                   <button 
                     onClick={() => handleNavigate(selectedMarker)}
                     disabled={routeLoading}
-                    className={`flex-1 py-2 rounded-lg transition-all text-sm font-semibold ${
+                    className={`w-full py-2 rounded-lg transition-all text-sm font-semibold ${
                       routeLoading
                         ? "opacity-50 cursor-not-allowed bg-gray-400 text-white"
                         : !satelliteMode
@@ -971,13 +956,6 @@ function CityMap() {
           {/* Map Layer Switcher */}
           <MapLayerSwitcher satelliteMode={satelliteMode} setSatelliteMode={setSatelliteMode} />
           
-          {/* Route Preference Button */}
-          <RoutePreferenceButton 
-            navigationRoute={navigationRoute} 
-            routePreference={routePreference}
-            setRoutePreference={setRoutePreference}
-          />
-          
           {/* Clear Navigation Button */}
           <ClearNavigationButton navigationRoute={navigationRoute} onClear={clearNavigation} />
           
@@ -1021,6 +999,27 @@ function CityMap() {
               >
                 <Tooltip permanent direction="right" offset={[15, 0]} className="location-label">
                   <div className="font-semibold text-xs">{location.title || location.name}</div>
+                </Tooltip>
+              </Marker>
+            ) : null
+          )}
+
+          {/* Event Markers - Only when data available */}
+          {filteredData && (filteredData.events || []).map((location) => 
+            location.latitude && location.longitude ? (
+              <Marker
+                key={`event-${location.id}`}
+                position={[location.latitude, location.longitude]}
+                icon={createCustomIcon("event", 40)}
+                eventHandlers={{
+                  click: () => {
+                    setSelectedMarker({ ...location, type: "event" });
+                    setSidebarOpen(true);
+                  },
+                }}
+              >
+                <Tooltip permanent direction="right" offset={[15, 0]} className="location-label">
+                  <div className="font-semibold text-xs">{location.title}</div>
                 </Tooltip>
               </Marker>
             ) : null

@@ -21,7 +21,7 @@ function HeroSection() {
   useEffect(() => {
     const fetchHomepage = async () => {
       try {
-        // Fetch featured tourism items
+        // Fetch featured tourism items (tourist spots)
         let tourismSlides = [];
         try {
           const tourismRes = await axiosInstance.get("/public/tourism/tourist-spots");
@@ -34,6 +34,51 @@ function HeroSection() {
             }));
         } catch (err) {
           console.error("Error fetching tourism items:", err);
+        }
+
+        // Fetch featured festivals
+        let festivalSlides = [];
+        try {
+          const festivalRes = await axiosInstance.get("/public/tourism/festival");
+          festivalSlides = (festivalRes.data.data || [])
+            .filter(item => item.featured === true)
+            .map((item) => ({
+              img: item.photo ? getImageUrl(item.photo) : "src/assets/test.jpg",
+              title: item.title,
+              desc: item.synopsis,
+            }));
+        } catch (err) {
+          console.error("Error fetching festival items:", err);
+        }
+
+        // Fetch featured events
+        let eventSlides = [];
+        try {
+          const eventRes = await axiosInstance.get("/public/events");
+          eventSlides = (eventRes.data.data || [])
+            .filter(item => item.featured === true)
+            .map((item) => ({
+              img: item.photo ? getImageUrl(item.photo) : "src/assets/test.jpg",
+              title: item.title,
+              desc: item.description,
+            }));
+        } catch (err) {
+          console.error("Error fetching events:", err);
+        }
+
+        // Fetch featured utility locations
+        let utilitySlides = [];
+        try {
+          const utilityRes = await axiosInstance.get("/utility-locations");
+          utilitySlides = (utilityRes.data.data || [])
+            .filter(item => item.featured === true)
+            .map((item) => ({
+              img: item.photo ? getImageUrl(item.photo) : "src/assets/test.jpg",
+              title: item.name,
+              desc: item.address || item.description || "",
+            }));
+        } catch (err) {
+          console.error("Error fetching utility locations:", err);
         }
 
         // Fetch featured barangay items from all sectors
@@ -69,8 +114,8 @@ function HeroSection() {
           console.error("Error fetching homepage items:", err);
         }
 
-        // Combine tourism, barangay, and homepage items
-        const allSlides = [...tourismSlides, ...barangaySlides, ...homepageSlides];
+        // Combine tourism, festivals, events, utility locations, barangay, and homepage items
+        const allSlides = [...tourismSlides, ...festivalSlides, ...eventSlides, ...utilitySlides, ...barangaySlides, ...homepageSlides];
         setSlides(allSlides.length > 0 ? allSlides : []);
         setLoading(false);
       } catch (error) {

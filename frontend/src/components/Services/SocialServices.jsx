@@ -10,7 +10,7 @@ function SocialServices(){
          alt="Icon" 
          className="w-20 h-20 mx-auto rounded-lg mb-4"
          />
-         <h4 className="font-medium">Social Services 1</h4>
+         <h4 className="font-medium">Comming Soon</h4>
          </div>
 
          <div className="bg-white shadow-md rounded-xl p-4 text-center">
@@ -19,7 +19,7 @@ function SocialServices(){
          alt="Icon" 
          className="w-20 h-20 mx-auto rounded-lg mb-4"
          />
-         <h4 className="font-medium">Social Service 2</h4>
+         <h4 className="font-medium">Comming Soon</h4>
          </div>
 
          <div className="bg-white shadow-md rounded-xl p-4 text-center">
@@ -28,7 +28,7 @@ function SocialServices(){
          alt="Icon" 
          className="w-20 h-20 mx-auto rounded-lg mb-4"
          />
-         <h4 className="font-medium">Social Service 3</h4>
+         <h4 className="font-medium">Comming Soon</h4>
          </div>
 
          <div className="bg-white shadow-md rounded-xl p-4 text-center">
@@ -37,7 +37,7 @@ function SocialServices(){
          alt="Icon" 
          className="w-20 h-20 mx-auto rounded-lg mb-4"
          />
-         <h4 className="font-medium">Social Service 4</h4>
+         <h4 className="font-medium">Comming Soon</h4>
          </div>
 
         <div className="bg-white shadow-md rounded-xl p-4 text-center">
@@ -46,7 +46,7 @@ function SocialServices(){
          alt="Icon" 
          className="w-20 h-20 mx-auto rounded-lg mb-4"
          />
-         <h4 className="font-medium">Social Service 5</h4>
+         <h4 className="font-medium">Comming Soon</h4>
          </div>
       </div>
    </div>

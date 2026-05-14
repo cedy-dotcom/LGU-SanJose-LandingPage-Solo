@@ -15,7 +15,7 @@ function OnlineServices() {
          alt="Icon" 
          className="w-20 h-20 mx-auto rounded-lg mb-4"
          />
-         <h4 className="font-medium">SSS</h4>
+         <h4 className="font-medium">Comming Soon</h4>
          </div>
 
          <div className="bg-white shadow-md rounded-xl p-4 text-center">
@@ -24,7 +24,7 @@ function OnlineServices() {
          alt="Icon" 
          className="w-20 h-20 mx-auto rounded-lg mb-4"
          />
-         <h4 className="font-medium">NBI Clearnce</h4>
+         <h4 className="font-medium">Comming Soon</h4>
          </div>
 
          <div className="bg-white shadow-md rounded-xl p-4 text-center">
@@ -33,7 +33,7 @@ function OnlineServices() {
          alt="Icon" 
          className="w-20 h-20 mx-auto rounded-lg mb-4"
          />
-         <h4 className="font-medium">Scam Agency</h4>
+         <h4 className="font-medium">Comming Soon</h4>
          </div>
 
          <div className="bg-white shadow-md rounded-xl p-4 text-center">
@@ -42,7 +42,7 @@ function OnlineServices() {
          alt="Icon" 
          className="w-20 h-20 mx-auto rounded-lg mb-4"
          />
-         <h4 className="font-medium">Philsys ID</h4>
+         <h4 className="font-medium">Comming Soon</h4>
          </div>
 
         <div className="bg-white shadow-md rounded-xl p-4 text-center">
@@ -51,7 +51,7 @@ function OnlineServices() {
          alt="Icon" 
          className="w-20 h-20 mx-auto rounded-lg mb-4"
          />
-         <h4 className="font-medium">Business Permit</h4>
+         <h4 className="font-medium">Comming Soon</h4>
          </div>
       </div>
    </div>

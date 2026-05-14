@@ -5,6 +5,7 @@ import { EVENT_CATEGORIES } from "../../constants/eventConstants.js";
 
 const EventsAdmin = () => {
   const [open, setOpen] = useState(false);
+  const [viewMode, setViewMode] = useState(false);
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -84,6 +85,7 @@ const EventsAdmin = () => {
     setFile(null);
     setPreview(null);
     setEditId(null);
+    setViewMode(false);
   };
 
   const handleImageUpload = (file) => {
@@ -147,6 +149,11 @@ const EventsAdmin = () => {
       return;
     }
 
+    if (!latitude.trim() || !longitude.trim()) {
+      alert("Latitude and Longitude are required!");
+      return;
+    }
+
     // Validate that end date is not before start date
     const startDate = new Date(date);
     const endDateObj = new Date(endDate);
@@ -154,6 +161,14 @@ const EventsAdmin = () => {
     if (endDateObj < startDate) {
       alert("End Date & Time must be after Start Date & Time!");
       return;
+    }
+
+    if (removeAt) {
+      const removeAtObj = new Date(removeAt);
+      if (removeAtObj <= endDateObj) {
+        alert("Remove At must be after the event ends!");
+        return;
+      }
     }
 
     if (!window.confirm("Are you sure you want to save this?")) return;
@@ -168,9 +183,9 @@ const EventsAdmin = () => {
       if (removeAt) {
         utcRemoveAt = toUTCISOString(removeAt);
       } else {
-        const endDateObj = new Date(endDate);
-        endDateObj.setDate(endDateObj.getDate() + 1);
-        utcRemoveAt = toUTCISOString(endDateObj.toISOString().split('T')[0]);
+        const autoRemoveAt = new Date(endDateObj);
+        autoRemoveAt.setDate(autoRemoveAt.getDate() + 1);
+        utcRemoveAt = toUTCISOString(autoRemoveAt.toISOString().slice(0, 19));
       }
 
       const formData = new FormData();
@@ -185,8 +200,8 @@ const EventsAdmin = () => {
       formData.append("link", link || "");
       formData.append("publishAt", utcPublishAt);
       formData.append("removeAt", utcRemoveAt);
-      if (latitude) formData.append("latitude", latitude);
-      if (longitude) formData.append("longitude", longitude);
+      formData.append("latitude", latitude);
+      formData.append("longitude", longitude);
       if (file) formData.append("photo", file);
 
       if (editId) {
@@ -214,12 +229,12 @@ const EventsAdmin = () => {
     setTimeout(() => setNotification(""), 3000);
   };
 
-  // Edit
-  const handleEdit = (item) => {
+  // View
+  const handleView = (item) => {
     const localDate = toLocalString(item.date);
     const localEndDate = toLocalString(item.endDate || "");
-    const localPublishAt = item.publishAt ? item.publishAt.slice(0, 16) : "";
-    const localRemoveAt = item.removeAt ? item.removeAt.slice(0, 16) : "";
+    const localPublishAt = toLocalString(item.publishAt || "");
+    const localRemoveAt = toLocalString(item.removeAt || "");
     
     setTitle(item.title);
     setDescription(item.description || "");
@@ -232,9 +247,39 @@ const EventsAdmin = () => {
     setLink(item.link || "");
     setPublishAt(localPublishAt);
     setRemoveAt(localRemoveAt);
+    setLatitude(item.latitude || "");
+    setLongitude(item.longitude || "");
     setFile(null);
     setPreview(item.photo ? getImageUrl(item.photo) : null);
     setEditId(item.id);
+    setViewMode(true);
+    setOpen(true);
+  };
+
+  // Edit
+  const handleEdit = (item) => {
+    const localDate = toLocalString(item.date);
+    const localEndDate = toLocalString(item.endDate || "");
+    const localPublishAt = toLocalString(item.publishAt || "");
+    const localRemoveAt = toLocalString(item.removeAt || "");
+    
+    setTitle(item.title);
+    setDescription(item.description || "");
+    setDate(localDate);
+    setEndDate(localEndDate);
+    setVenue(item.venue);
+    setEventStatus(item.eventStatus || "UPCOMING");
+    setCategory(item.category || "");
+    setFeatured(item.featured || false);
+    setLink(item.link || "");
+    setPublishAt(localPublishAt);
+    setRemoveAt(localRemoveAt);
+    setLatitude(item.latitude || "");
+    setLongitude(item.longitude || "");
+    setFile(null);
+    setPreview(item.photo ? getImageUrl(item.photo) : null);
+    setEditId(item.id);
+    setViewMode(false);
     setOpen(true);
   };
 
@@ -352,16 +397,22 @@ const EventsAdmin = () => {
                       {item.eventStatus}
                     </span>
                   </td>
-                  <td className="p-2 sm:p-3 md:p-4 border text-center text-lg">
+                  <td className="p-2 sm:p-3 md:p-4 border text-center text-xs sm:text-sm md:text-base">
                     {item.featured ? (
-                      <span>⭐</span>
+                      <span className="inline-block bg-green-100 text-green-700 px-2 sm:px-3 py-1 rounded-full text-xs font-semibold">✓</span>
                     ) : (
-                      <span className="text-gray-400">☆</span>
+                      <span className="inline-block bg-gray-100 text-gray-700 px-2 sm:px-3 py-1 rounded-full text-xs">✗</span>
                     )}
                   </td>
 
                   <td className="p-2 sm:p-3 md:p-4 border">
                     <div className="flex flex-col gap-1">
+                      <button
+                        onClick={() => handleView(item)}
+                        className="w-full sm:w-auto bg-blue-500 hover:bg-blue-600 text-white px-2 sm:px-3 py-1 rounded text-xs md:text-sm transition"
+                      >
+                        View
+                      </button>
                       <button
                         onClick={() => handleEdit(item)}
                         className="w-full sm:w-auto bg-yellow-500 hover:bg-yellow-600 text-white px-2 sm:px-3 py-1 rounded text-xs md:text-sm transition"
@@ -387,11 +438,99 @@ const EventsAdmin = () => {
       {/* Modal */}
       {open && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
-          <div className="bg-white w-full max-w-2xl p-4 sm:p-6 rounded-lg shadow max-h-[90vh] overflow-y-auto">
+          <div className={`bg-white ${viewMode ? "w-full sm:w-2xl" : "w-full max-w-2xl"} p-4 sm:p-6 rounded-lg shadow max-h-[90vh] overflow-y-auto`}>
 
             <h2 className="text-lg font-semibold mb-4">
-              {editId ? "Edit Item" : "Add Item"}
+              {viewMode ? "View Details" : (editId ? "Edit Event" : "Add Event")}
             </h2>
+
+            {viewMode ? (
+              <>
+                {/* View Mode */}
+                {preview && (
+                  <div className="mb-4">
+                    <label className="text-xs md:text-sm font-medium block mb-2">Image</label>
+                    <img src={preview} alt="preview" className="w-full h-40 md:h-52 object-cover rounded-lg" />
+                  </div>
+                )}
+
+                <div className="space-y-3 mb-4">
+                  <div>
+                    <label className="text-xs font-bold text-gray-600 uppercase">Title</label>
+                    <p className="text-sm text-gray-800 bg-gray-50 p-2 rounded">{title || "N/A"}</p>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-bold text-gray-600 uppercase">Venue</label>
+                    <p className="text-sm text-gray-800 bg-gray-50 p-2 rounded">{venue || "N/A"}</p>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-bold text-gray-600 uppercase">Description</label>
+                    <div className="text-sm text-gray-800 bg-gray-50 p-2 rounded max-h-32 overflow-y-auto">
+                      {description || "N/A"}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-xs font-bold text-gray-600 uppercase">Start Date</label>
+                      <p className="text-sm text-gray-800 bg-gray-50 p-2 rounded">{formatDate(date) || "N/A"}</p>
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-gray-600 uppercase">End Date</label>
+                      <p className="text-sm text-gray-800 bg-gray-50 p-2 rounded">{formatDate(endDate) || "N/A"}</p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-xs font-bold text-gray-600 uppercase">Category</label>
+                      <p className="text-sm text-gray-800 bg-gray-50 p-2 rounded">{category || "N/A"}</p>
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-gray-600 uppercase">Status</label>
+                      <p className="text-sm text-gray-800 bg-gray-50 p-2 rounded">{eventStatus || "N/A"}</p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-xs font-bold text-gray-600 uppercase">Latitude</label>
+                      <p className="text-sm text-gray-800 bg-gray-50 p-2 rounded">{latitude || "N/A"}</p>
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-gray-600 uppercase">Longitude</label>
+                      <p className="text-sm text-gray-800 bg-gray-50 p-2 rounded">{longitude || "N/A"}</p>
+                    </div>
+                  </div>
+
+                  {link && (
+                    <div>
+                      <label className="text-xs font-bold text-gray-600 uppercase">Link</label>
+                      <a href={link} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-600 bg-gray-50 p-2 rounded block break-all hover:underline">{link}</a>
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="text-xs font-bold text-gray-600 uppercase">Featured</label>
+                    <p className="text-sm text-gray-800 bg-gray-50 p-2 rounded">
+                      {featured ? (
+                        <span className="inline-block bg-green-100 text-green-700 px-2 py-1 rounded text-xs font-semibold">✓</span>
+                      ) : (
+                        <span className="inline-block bg-gray-100 text-gray-700 px-2 py-1 rounded text-xs">✗</span>
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-col-reverse sm:flex-row justify-end gap-2">
+                  <button onClick={() => { setOpen(false); resetForm(); }} className="px-3 py-2 bg-gray-300 rounded text-sm">Close</button>
+                </div>
+              </>
+            ) : (
+              <>
+                {/* Edit/Add Mode */}
 
             {/* Image Upload */}
             <div
@@ -635,6 +774,8 @@ const EventsAdmin = () => {
                 Save
               </button>
             </div>
+              </>
+            )}
 
           </div>
         </div>

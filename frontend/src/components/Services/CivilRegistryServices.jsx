@@ -1,7 +1,7 @@
 function CivilRegistryServices () {
     return(
         
-            <h1>Hello Civil</h1>
+            <h1>Comming Soon</h1>
         
     );
 }

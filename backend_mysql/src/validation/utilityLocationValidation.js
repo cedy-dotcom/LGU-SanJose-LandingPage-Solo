@@ -11,6 +11,7 @@ export const utilityLocationSchema = z.object({
     latitude: z.coerce.number({ message: "Latitude must be a valid number" }),
     longitude: z.coerce.number({ message: "Longitude must be a valid number" }),
     photo: z.string().optional(),
-    email: z.string().email("Email must be a valid email address").optional().or(z.literal("")),
-    website: z.string().url("Website must be a valid URL").optional().or(z.literal("")),
+    email: z.string().optional(),
+    website: z.string().optional(),
+    featured: z.string().optional(),
 });

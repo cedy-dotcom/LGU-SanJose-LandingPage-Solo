@@ -16,6 +16,8 @@ class ReportSocketService {
     this.socket = null;
     this.isConnected = false;
     this.listeners = new Map();
+    this.joinedReportsList = false;
+    this.joinedReportIds = new Set();
   }
 
   /**
@@ -30,8 +32,7 @@ class ReportSocketService {
       return this.socket;
     }
 
-    this.socket = io(SOCKET_URL, {
-      namespace: '/reports',
+    this.socket = io(`${SOCKET_URL}/reports`, {
       auth: {
         userId,
         userRole,
@@ -47,6 +48,14 @@ class ReportSocketService {
     this.socket.on('connect', () => {
       console.log('[Socket] Connected:', this.socket.id);
       this.isConnected = true;
+
+      if (this.joinedReportsList) {
+        this.socket.emit('join-reports-list');
+      }
+
+      for (const reportId of this.joinedReportIds) {
+        this.socket.emit('join-report', reportId);
+      }
     });
 
     // Disconnection event
@@ -76,6 +85,8 @@ class ReportSocketService {
       this.socket.disconnect();
       this.isConnected = false;
       this.listeners.clear();
+      this.joinedReportsList = false;
+      this.joinedReportIds.clear();
     }
   }
 
@@ -101,11 +112,11 @@ class ReportSocketService {
    * Join the global reports list room
    */
   joinReportsList() {
-    if (!this.socket?.connected) {
-      console.warn('[Socket] Not connected. Call connect() first.');
-      return;
+    this.joinedReportsList = true;
+    if (!this.socket) return;
+    if (this.socket.connected) {
+      this.socket.emit('join-reports-list');
     }
-    this.socket.emit('join-reports-list');
   }
 
   /**
@@ -113,6 +124,7 @@ class ReportSocketService {
    */
   leaveReportsList() {
     if (!this.socket?.connected) return;
+    this.joinedReportsList = false;
     this.socket.emit('leave-reports-list');
   }
 
@@ -121,11 +133,11 @@ class ReportSocketService {
    * @param {string} reportId - Report ID
    */
   joinReport(reportId) {
-    if (!this.socket?.connected) {
-      console.warn('[Socket] Not connected. Call connect() first.');
-      return;
+    this.joinedReportIds.add(reportId);
+    if (!this.socket) return;
+    if (this.socket.connected) {
+      this.socket.emit('join-report', reportId);
     }
-    this.socket.emit('join-report', reportId);
   }
 
   /**
@@ -134,6 +146,7 @@ class ReportSocketService {
    */
   leaveReport(reportId) {
     if (!this.socket?.connected) return;
+    this.joinedReportIds.delete(reportId);
     this.socket.emit('leave-report', reportId);
   }
 
@@ -318,6 +331,8 @@ class ReportSocketService {
     if (!this.socket) return;
     this.socket.removeAllListeners();
     this.listeners.clear();
+    this.joinedReportsList = false;
+    this.joinedReportIds.clear();
   }
 
   /**

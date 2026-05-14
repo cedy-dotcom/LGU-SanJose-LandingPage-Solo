@@ -9,7 +9,7 @@ export const barangaySchema = z.object({
     }),
     latitude: z.coerce.number({ message: "Latitude must be a valid number" }).optional(),
     longitude: z.coerce.number({ message: "Longitude must be a valid number" }).optional(),
-    googleMapsLink: z.url("Google Maps link must be a valid URL").optional(),
+    googleMapsLink: z.string().trim().min(1, "Please put an appropriate Google Maps link or coordinates"),
     description: z.string().min(1, "Description is required").optional(),
     population: z.coerce.number({ message: "Population must be a valid number" }).optional(),
     households: z.coerce.number({ message: "Households must be a valid number" }).optional(),

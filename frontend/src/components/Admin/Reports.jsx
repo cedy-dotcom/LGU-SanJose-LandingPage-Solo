@@ -1,6 +1,6 @@
 
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useReportsPaginated, useUpdateReportStatus, useDeleteReport, useAddComment } from '../../hooks/useReports';
 import { formatDistanceToNow } from 'date-fns';
 import { Loader2, Trash2, MessageCircle, X, Filter, Eye, Send, Clock as ClockIcon, ChevronDown, ChevronUp } from 'lucide-react';
@@ -25,6 +25,9 @@ const Reports = () => {
   const updateStatusMutation = useUpdateReportStatus();
   const deleteMutation = useDeleteReport();
   const addCommentMutation = useAddComment('admin');
+  const reports = useMemo(() => reportsData?.data || [], [reportsData?.data]);
+  const pagination = reportsData?.pagination || {};
+  const selectedReport = reports.find(r => r.id === selectedReportId);
   // Socket logic for real-time updates
   const { onCommentAdded, onCommentRemoved, onReportUpdated } = useReportSocket(selectedReportId, user?.id, 'admin');
 
@@ -32,30 +35,34 @@ const Reports = () => {
 
   // Handle socket events
   useEffect(() => {
-    if (!selectedReportId) return;
-
     onCommentAdded((data) => {
-      // Update the cache for reportsPaginated
-      queryClient.setQueriesData({ queryKey: ['reportsPaginated'] }, (oldData) => {
-        if (!oldData) return oldData;
-        return {
-          ...oldData,
-          data: oldData.data.map(report => {
-            if (report.id === selectedReportId) {
-              const exists = report.comments?.some(c => c.id === data.data.id);
-              if (exists) return report;
-              return {
-                ...report,
-                comments: [...(report.comments || []), data.data]
-              };
-            }
-            return report;
-          })
-        };
-      });
+      const comment = data?.data;
+      const reportId = comment?.reportId;
+      const report = reports.find(r => r.id === reportId);
+      if (report) {
+        queryClient.invalidateQueries({ queryKey: ['reportsPaginated'] });
+        if (selectedReportId === reportId) {
+          queryClient.setQueriesData({ queryKey: ['reportsPaginated'] }, (oldData) => {
+            if (!oldData) return oldData;
+            return {
+              ...oldData,
+              data: oldData.data.map((currentReport) => {
+                if (currentReport.id !== reportId) return currentReport;
+                const exists = currentReport.comments?.some((existingComment) => existingComment.id === comment.id);
+                if (exists) return currentReport;
+                return {
+                  ...currentReport,
+                  comments: [...(currentReport.comments || []), comment],
+                };
+              }),
+            };
+          });
+        }
+      }
     });
 
     onCommentRemoved((data) => {
+      queryClient.invalidateQueries({ queryKey: ['reportsPaginated'] });
       queryClient.setQueriesData({ queryKey: ['reportsPaginated'] }, (oldData) => {
         if (!oldData) return oldData;
         return {
@@ -74,6 +81,7 @@ const Reports = () => {
     });
 
     onReportUpdated((data) => {
+      queryClient.invalidateQueries({ queryKey: ['reportsPaginated'] });
       queryClient.setQueriesData({ queryKey: ['reportsPaginated'] }, (oldData) => {
         if (!oldData) return oldData;
         return {
@@ -87,7 +95,7 @@ const Reports = () => {
         };
       });
     });
-  }, [selectedReportId, onCommentAdded, onCommentRemoved, onReportUpdated, queryClient]);
+  }, [selectedReportId, onCommentAdded, onCommentRemoved, onReportUpdated, queryClient, reports]);
 
   const showNotification = (message, type = 'success') => {
     setNotification(message);
@@ -134,7 +142,22 @@ const Reports = () => {
   };
 
   const toggleExpandReport = (reportId) => {
-    setSelectedReportId(selectedReportId === reportId ? null : reportId);
+    const isOpening = selectedReportId !== reportId;
+    setSelectedReportId(isOpening ? reportId : null);
+    // Mark comments as read when opening report
+    if (isOpening) {
+      localStorage.setItem(`report-last-seen-admin:${reportId}`, new Date().toISOString());
+    }
+  };
+
+  // Count unread comments for a report
+  const getUnreadCount = (report) => {
+    const lastSeen = localStorage.getItem(`report-last-seen-admin:${report.id}`);
+    const lastSeenTime = lastSeen ? new Date(lastSeen).getTime() : 0;
+    return (report.comments || []).filter((comment) => {
+      const isAdminComment = Boolean(comment.admin) || Boolean(comment.isAdmin) || Boolean(comment.adminId);
+      return !isAdminComment && new Date(comment.createdAt).getTime() > lastSeenTime;
+    }).length;
   };
 
   // Auto-scroll to bottom on new comments
@@ -194,18 +217,12 @@ const Reports = () => {
     );
   }
 
-  const reports = reportsData?.data || [];
-  const pagination = reportsData?.pagination || {};
-
-  // Get the selected report for modal
-  const selectedReport = reports.find(r => r.id === selectedReportId);
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-4 sm:p-6 lg:p-8">
+    <div className="min-h-screen bg-linear-to-br from-slate-50 to-slate-100 p-4 sm:p-6 lg:p-8">
       {/* Header */}
       <div className="mb-8">
         <div className="inline-block">
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-blue-600 bg-clip-text text-transparent mb-2">
+          <h1 className="text-4xl font-bold bg-linear-to-r from-primary to-blue-600 bg-clip-text text-transparent mb-2">
             Reports Management
           </h1>
           <p className="text-muted-foreground">Track and manage citizen reports</p>
@@ -330,7 +347,7 @@ const Reports = () => {
         <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden mb-6">
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-gradient-to-r from-slate-100 to-slate-50 border-b border-slate-200">
+              <thead className="bg-linear-to-r from-slate-100 to-slate-50 border-b border-slate-200">
                 <tr>
                   <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">Title</th>
                   <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">Reporter</th>
@@ -344,12 +361,19 @@ const Reports = () => {
                 {reports.map((report, idx) => (
                   <tr key={report.id} className={`hover:bg-slate-50 transition ${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'}`}>
                     <td className="px-6 py-4">
-                      <button
-                        className="text-primary font-semibold hover:underline text-sm"
-                        onClick={() => toggleExpandReport(report.id)}
-                      >
-                        {report.title}
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <button
+                          className="text-primary font-semibold hover:underline text-sm"
+                          onClick={() => toggleExpandReport(report.id)}
+                        >
+                          {report.title}
+                        </button>
+                        {getUnreadCount(report) > 0 && (
+                          <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-red-500 rounded-full">
+                            {getUnreadCount(report)}
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="px-6 py-4 text-sm text-slate-700">{report.user.fullname}</td>
                     <td className="px-6 py-4">
@@ -478,7 +502,7 @@ const Reports = () => {
                             loading="lazy"
                           />
                         ));
-                      } catch (e) {
+                      } catch {
                         return <p className="text-sm text-slate-500">Invalid photo data</p>;
                       }
                     })()}
@@ -495,7 +519,7 @@ const Reports = () => {
 
                 {/* Existing Comments - Chat Style */}
                 <div 
-                  className="space-y-4 mb-6 max-h-[400px] overflow-y-auto px-2 py-4 bg-slate-50/50 rounded-xl border border-slate-100 flex flex-col scroll-smooth"
+                  className="space-y-4 mb-6 max-h-100 overflow-y-auto px-2 py-4 bg-slate-50/50 rounded-xl border border-slate-100 flex flex-col scroll-smooth"
                   id="admin-chat-container"
                 >
                   {selectedReport.comments.length === 0 ? (
@@ -518,8 +542,6 @@ const Reports = () => {
                           isOwnComment = (comment.user && comment.user.id === user?.id) || comment.userId === user?.id;
                         }
 
-                        // Debugging: log comment and computed ownership
-                        // eslint-disable-next-line no-console
                         console.debug('ADMIN_COMMENT_DEBUG', {
                           commentId: comment.id,
                           isAdminFlag: comment.isAdmin,
@@ -544,7 +566,7 @@ const Reports = () => {
                                     : "bg-white text-slate-800 border border-slate-200 rounded-bl-none hover:border-primary/30"
                                 }`}
                               >
-                                <p className="text-sm leading-relaxed break-words whitespace-pre-wrap">
+                                <p className="text-sm leading-relaxed wrap-break-word whitespace-pre-wrap">
                                   {comment.message}
                                 </p>
                                 <div
@@ -581,7 +603,7 @@ const Reports = () => {
                     <div className="flex-1">
                       <textarea
                         placeholder="Write a reply..."
-                        className="w-full px-4 py-3 border border-slate-200 rounded-xl bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition resize-none h-12 min-h-[48px] max-h-[120px]"
+                        className="w-full px-4 py-3 border border-slate-200 rounded-xl bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition resize-none h-12 min-h-12 max-h-30"
                         value={newComment}
                         onChange={(e) => setNewComment(e.target.value)}
                         onKeyDown={(e) => {

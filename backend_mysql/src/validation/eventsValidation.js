@@ -2,17 +2,18 @@ import {z} from 'zod';
 
 export const eventSchema = z.object({
     title: z.string().min(1, "Event title is required"),
-    description: z.string().min(1, "Event description is required").optional(),
+    description: z.string().optional(),
     eventStatus: z.enum(["UPCOMING", "ONGOING", "COMPLETED", "CANCELED"], {
         error: "Event status must be one of: UPCOMING, ONGOING, COMPLETED, CANCELED"
     }),
-    link: z.url("Event link must be a valid URL").optional(),
+    link: z.string().optional(),
     venue: z.string().min(1, "Event venue is required"),
-    date: z.coerce.date({ message: "Event date must be a valid date" }),
-    category: z.enum(["FESTIVAL", "GOVERNMENT", "BARANGAY", "SPORTS", "EDUCATION", "OTHER"], {
-        error: "Event category must be one of: FESTIVAL, GOVERNMENT, BARANGAY, SPORTS, EDUCATION, OTHER"
-    }),
-    endDate: z.coerce.date({ message: "Event end date must be a valid date" }).optional(),
-    photo: z.url("Event photo must be a valid URL").optional(),
-    publishAt: z.coerce.date({ message: "Publish at must be a valid date" }).optional(),
+    date: z.string().min(1, "Event date is required"),
+    category: z.string().optional(),
+    endDate: z.string().optional(),
+    publishAt: z.string().optional(),
+    removeAt: z.string().optional(),
+    latitude: z.string().min(1, "Latitude is required"),
+    longitude: z.string().min(1, "Longitude is required"),
+    featured: z.string().optional(),
 });

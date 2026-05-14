@@ -334,6 +334,12 @@ export const emitReportDeleted = (io, reportId) => {
  * Utility function to emit comment added event
  */
 export const emitCommentAdded = (io, reportId, commentData) => {
+  io.of('/reports').to('reports-list').emit('new-comment', {
+    success: true,
+    data: commentData,
+    timestamp: new Date(),
+  });
+
   io.of('/reports').to(`report:${reportId}`).emit('new-comment', {
     success: true,
     data: commentData,
@@ -345,6 +351,13 @@ export const emitCommentAdded = (io, reportId, commentData) => {
  * Utility function to emit comment deleted event
  */
 export const emitCommentDeleted = (io, reportId, commentId) => {
+  io.of('/reports').to('reports-list').emit('comment-removed', {
+    success: true,
+    commentId,
+    reportId,
+    timestamp: new Date(),
+  });
+
   io.of('/reports').to(`report:${reportId}`).emit('comment-removed', {
     success: true,
     commentId,

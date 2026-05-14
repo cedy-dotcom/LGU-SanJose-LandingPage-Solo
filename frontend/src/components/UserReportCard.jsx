@@ -44,7 +44,7 @@ const getCategoryColor = (category) => {
   return colors[category] || colors.OTHER;
 };
 
-export default function UserReportCard({ report, onSelect, onDelete }) {
+export default function UserReportCard({ report, unreadCount = 0, onSelect, onDelete }) {
   return (
     <div
       role="button"
@@ -60,10 +60,19 @@ export default function UserReportCard({ report, onSelect, onDelete }) {
     >
       <div className="p-4">
         <div className="flex items-start justify-between gap-2">
-          <h4 className="min-w-0 flex-1 text-sm font-semibold text-slate-900 leading-snug break-words overflow-hidden">
-            {report.title}
-          </h4>
-          <div className="flex items-center gap-1.5 flex-shrink-0">
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2">
+              <h4 className="text-sm font-semibold text-slate-900 leading-snug wrap-break-word overflow-hidden">
+                {report.title}
+              </h4>
+              {unreadCount > 0 && (
+                <span className="shrink-0 inline-flex items-center justify-center min-w-5 h-5 text-xs font-bold text-white bg-red-500 rounded-full animate-pulse">
+                  {unreadCount}
+                </span>
+              )}
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
             <div
               className={`flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold uppercase tracking-wide ${getStatusColor(
                 report.status
@@ -109,13 +118,6 @@ export default function UserReportCard({ report, onSelect, onDelete }) {
           </span>
         </div>
       </div>
-
-      {report.comments && report.comments.length > 0 && (
-        <div className="flex items-center gap-2 border-t border-slate-100 px-4 py-2 text-xs font-semibold text-teal-700">
-          <MessageCircle size={12} />
-          {report.comments.length} comment{report.comments.length !== 1 ? "s" : ""}
-        </div>
-      )}
     </div>
   );
 }

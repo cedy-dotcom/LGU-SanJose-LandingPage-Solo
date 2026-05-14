@@ -7,9 +7,15 @@ export const validate = (schema) => {
                 field: issue.path.join('.') || 'unknown field',
                 message: issue.message
             }));
+            const message = errors[0]?.message || "Validation failed";
+            
+            console.error("Validation failed for request body:", {
+                receivedData: req.body,
+                errors: errors
+            });
             
             return res.status(400).json({
-                message: "Validation failed",
+                message,
                 errors,
                 errorCount: errors.length
             });
